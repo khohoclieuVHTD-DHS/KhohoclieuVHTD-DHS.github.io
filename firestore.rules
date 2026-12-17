@@ -1,0 +1,43 @@
+rules_version = '2';
+
+// Firestore Security Rules cho web Văn Học Trung Đại
+// Dán toàn bộ nội dung này vào: Firebase Console > Firestore Database > Rules > Publish
+//
+// QUAN TRỌNG: thay UID_GIAO_VIEN_1 bằng UID thật của tài khoản giáo viên
+// (Firebase Console > Authentication > Users > cột "User UID").
+// Có thể thêm nhiều giáo viên: ['uid1', 'uid2'].
+//
+// Không dùng "request.auth != null" vì với Email/Password, bất kỳ ai cũng có thể
+// tự tạo tài khoản bằng apiKey công khai. Chỉ những UID trong danh sách mới được ghi.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isTeacher() {
+      return request.auth != null
+        && request.auth.uid in ['2BvrBdneKHZVemE1dfBqCdolQvo2'];
+    }
+
+    // Dữ liệu của web: MỖI MỤC LÀ MỘT TÀI LIỆU.
+    // Ai cũng đọc được, chỉ giáo viên được ghi; mỗi tài liệu tối đa ~1 MB (giới hạn của Firestore).
+    match /{coll}/{docId} {
+      allow read: if coll in ['works', 'workTexts', 'images', 'authors', 'periods',
+                              'quizzes', 'games', 'documents', 'methods', 'allusions', 'meta'];
+      allow write: if isTeacher()
+                   && coll in ['works', 'workTexts', 'images', 'authors', 'periods',
+                               'quizzes', 'games', 'documents', 'methods', 'allusions', 'meta'];
+    }
+
+    // Kho dữ liệu kiểu cũ (một tài liệu chứa cả danh sách) — chỉ còn để đọc khi chuyển dữ liệu.
+    // Sau khi chuyển xong có thể đổi "allow read: if true" thành "if isTeacher()".
+    match /appData/{docId} {
+      allow read: if true;
+      allow write: if isTeacher();
+    }
+
+    // Mọi collection khác: chặn hết
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -4,26 +4,19 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Văn Học Trung Đại Việt Nam - Chuẩn Học Thuật & Sư Phạm GDPT 2018</title>
-  <meta name="description" content="Trang web lưu trữ tác phẩm, tra cứu dịch song song Chữ Hán - Nôm, giải nghĩa Điển tích, soi luật Bằng-Trắc, kho tài liệu Word/PPT/PDF, kho Slide giảng dạy, liên kết trò chơi Kahoot/Quizizz/Wordwall và bộ tạo so sánh văn bản.">
+  <meta name="description" content="Trang web lưu trữ tác phẩm, tra cứu dịch song song Chữ Hán - Nôm, giải nghĩa Điển tích, soi luật Bằng-Trắc, kho tài liệu Word/PPT/PDF, liên kết trò chơi Kahoot/Quizizz/Wordwall và bộ tạo so sánh văn bản.">
   
-    <script>
-    window.isTeacher = localStorage.getItem('IS_TEACHER') === 'true';
-    if (window.isTeacher) document.documentElement.classList.add('teacher-mode');
-    
+  <script>
+    // Chế độ Giáo viên chỉ được bật khi Firebase Authentication xác nhận đăng nhập (xem js/firebase-init.js).
+    // Quyền ghi dữ liệu thật sự do Firestore Security Rules kiểm soát (xem firestore.rules).
+    window.isTeacher = false;
+
     function toggleTeacherMode() {
+      if (!window.TeacherAuth) { alert("Chưa kết nối được máy chủ xác thực. Vui lòng tải lại trang."); return; }
       if (window.isTeacher) {
-        localStorage.removeItem('IS_TEACHER');
-        alert("Đã thoát chế độ Giáo viên. Hiện đang ở góc nhìn Học sinh.");
-        location.reload();
+        TeacherAuth.logout();
       } else {
-        const pass = prompt("Nhập mật khẩu Giáo viên:");
-        if (pass === "Thuyquynh1501") {
-          localStorage.setItem('IS_TEACHER', 'true');
-          alert("Xác thực thành công! Đã mở khóa các tính năng quản lý.");
-          location.reload();
-        } else if (pass !== null) {
-          alert("Sai mật khẩu!");
-        }
+        TeacherAuth.openLogin();
       }
     }
   </script>
@@ -51,14 +44,6 @@
           <i class="fa-solid fa-book-bookmark"></i>
           <span>Thư Viện Tác Phẩm</span>
         </a>
-        <a class="nav-item" data-view="reader">
-          <i class="fa-solid fa-scroll"></i>
-          <span>Đọc Hán - Nôm & Tra Cứu</span>
-        </a>
-        <a class="nav-item teacher-only-flex" data-view="slide-builder">
-          <i class="fa-solid fa-chalkboard-user"></i>
-          <span>Slide Giảng Dạy</span>
-        </a>
         <a class="nav-item" data-view="documents">
           <i class="fa-solid fa-folder-open"></i>
           <span>Kho Tài Liệu (Word/PPT/PDF)</span>
@@ -66,10 +51,6 @@
         <a class="nav-item" data-view="games">
           <i class="fa-solid fa-gamepad"></i>
           <span>Trò Chơi Học Tập (Kahoot...)</span>
-        </a>
-        <a class="nav-item" data-view="comparative">
-          <i class="fa-solid fa-columns"></i>
-          <span>So Sánh Văn Bản</span>
         </a>
         <a class="nav-item" data-view="authors">
           <i class="fa-solid fa-users-viewfinder"></i>
@@ -79,21 +60,17 @@
           <i class="fa-solid fa-timeline"></i>
           <span>Tiến Trình Lịch Sử</span>
         </a>
-        <a class="nav-item" data-view="writing">
-          <i class="fa-solid fa-pen-nib"></i>
-          <span>Viết Ngắn GDPT 2018</span>
-        </a>
         <a class="nav-item" data-view="quizzes">
           <i class="fa-solid fa-circle-question"></i>
           <span>Câu Hỏi Củng Cố</span>
         </a>
+        <a class="nav-item teacher-only-flex" data-view="admin">
+          <i class="fa-solid fa-database"></i>
+          <span>Quản Trị Dữ Liệu</span>
+        </a>
       </nav>
 
       <div class="sidebar-footer">
-        <button class="ambient-audio-btn" onclick="const playing = ambientPlayer.toggle(); this.querySelector('span').innerText = playing ? 'Tắt Âm Nhạc Dân Tộc' : 'Phát Nhạc Đàn Tranh';">
-          <i class="fa-solid fa-music"></i>
-          <span>Phát Nhạc Đàn Tranh</span>
-        </button>
 
         <button class="theme-toggle-btn" onclick="app.toggleTheme()">
           <i class="fa-solid fa-circle-half-stroke"></i>
@@ -113,16 +90,12 @@
         </div>
 
         <div class="header-actions">
-          <button class="btn btn-outline teacher-only" onclick="app.renderView('slide-builder')">
-            <i class="fa-solid fa-chalkboard-user"></i> Slide Giảng Dạy
-          </button>
           <button class="btn btn-primary" onclick="app.renderView('library')">
             <i class="fa-solid fa-house"></i> Trang Chủ
           </button>
           <button class="btn btn-outline" style="border-color: #8854D0; color: #8854D0; font-weight: bold; margin-left: 10px;" onclick="toggleTeacherMode()">
-            <i class="fa-solid fa-user-shield"></i> <span id="auth-label">Đăng Nhập</span>
+            <i class="fa-solid fa-user-shield"></i> <span id="auth-label">Giáo viên</span>
           </button>
-          <script>document.getElementById('auth-label').innerText = window.isTeacher ? 'Thoát' : 'Giáo viên';</script>
         </div>
       </header>
 
@@ -135,47 +108,46 @@
 
   <!-- Firebase Scripts -->
   <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore-compat.js"></script>
   <script src="js/firebase-init.js"></script>
 
   <!-- App Scripts -->
   <script src="js/data.js"></script>
-  <script src="js/mindmap.js"></script>
   <script src="js/documents.js"></script>
   <script src="js/games.js"></script>
-  <script src="js/audio.js"></script>
-  <script src="js/slides.js"></script>
-  <script src="js/reader.js"></script>
+  <script src="js/worksheet.js"></script>
+  <script src="js/glossary.js"></script>
+  <script src="js/work-texts.js"></script>
+  <script src="js/work-detail.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/editor.js"></script>
   <script src="js/app.js"></script>
 
-  <!-- Modal Thêm Tác Phẩm -->
-  <div id="add-work-modal" class="modal-overlay" style="display:none;">
-    <div class="modal-card animated-fade-in" onclick="event.stopPropagation()">
-      <h3 style="font-family:var(--font-heading); color:var(--primary); margin-bottom:15px;">Thêm Tác Phẩm Mới</h3>
-      <div style="margin-bottom:10px;">
-        <label style="display:block; font-weight:600; font-size:0.85rem; margin-bottom:4px;">Tên Tác Phẩm:</label>
-        <input type="text" id="new-work-title" style="width:100%; padding:8px 12px; border-radius:8px; border:1px solid var(--border-color); background:var(--bg-parchment);">
-      </div>
-      <div style="margin-bottom:10px;">
-        <label style="display:block; font-weight:600; font-size:0.85rem; margin-bottom:4px;">Tác Giả:</label>
-        <input type="text" id="new-work-author" style="width:100%; padding:8px 12px; border-radius:8px; border:1px solid var(--border-color); background:var(--bg-parchment);">
-      </div>
-      <div style="margin-bottom:10px;">
-        <label style="display:block; font-weight:600; font-size:0.85rem; margin-bottom:4px;">Năm / Giai đoạn:</label>
-        <input type="text" id="new-work-year" style="width:100%; padding:8px 12px; border-radius:8px; border:1px solid var(--border-color); background:var(--bg-parchment);">
-      </div>
-      <div style="margin-bottom:10px;">
-        <label style="display:block; font-weight:600; font-size:0.85rem; margin-bottom:4px;">Thể loại:</label>
-        <input type="text" id="new-work-genre" style="width:100%; padding:8px 12px; border-radius:8px; border:1px solid var(--border-color); background:var(--bg-parchment);">
-      </div>
-      <div style="margin-bottom:15px;">
-        <label style="display:block; font-weight:600; font-size:0.85rem; margin-bottom:4px;">Mô tả / Tóm tắt:</label>
-        <textarea id="new-work-desc" rows="3" style="width:100%; padding:8px 12px; border-radius:8px; border:1px solid var(--border-color); background:var(--bg-parchment);"></textarea>
-      </div>
-      <div style="text-align:right;">
-        <button class="btn btn-outline" onclick="app.closeAddWorkModal()">Hủy</button>
-        <button class="btn btn-primary" onclick="app.saveNewWork()">Lưu Tác Phẩm</button>
-      </div>
+  <!-- Bảng Chi Tiết Tác Phẩm (Hán Nôm | Quốc ngữ) -->
+  <div id="work-detail-modal" class="modal-overlay wd-overlay" style="display:none;" role="dialog" aria-modal="true">
+    <div class="wd-card animated-fade-in"></div>
+  </div>
+
+  <!-- Modal Đăng Nhập Giáo Viên -->
+  <div id="login-modal" class="modal-overlay" style="display:none;" onclick="TeacherAuth.closeLogin()">
+    <div class="modal-card animated-fade-in" onclick="event.stopPropagation()" style="max-width:400px;">
+      <h3 style="font-family:var(--font-heading); color:var(--primary); margin-bottom:15px;"><i class="fa-solid fa-user-shield"></i> Đăng Nhập Giáo Viên</h3>
+      <form id="login-form" onsubmit="event.preventDefault(); TeacherAuth.submitLogin();">
+        <div style="margin-bottom:10px;">
+          <label for="login-email" style="display:block; font-weight:600; font-size:0.85rem; margin-bottom:4px;">Email:</label>
+          <input type="email" id="login-email" autocomplete="username" required style="width:100%; padding:8px 12px; border-radius:8px; border:1px solid var(--border-color); background:var(--bg-parchment);">
+        </div>
+        <div style="margin-bottom:10px;">
+          <label for="login-password" style="display:block; font-weight:600; font-size:0.85rem; margin-bottom:4px;">Mật khẩu:</label>
+          <input type="password" id="login-password" autocomplete="current-password" required style="width:100%; padding:8px 12px; border-radius:8px; border:1px solid var(--border-color); background:var(--bg-parchment);">
+        </div>
+        <p id="login-error" style="display:none; color:#DC3545; font-size:0.85rem; margin-bottom:10px;"></p>
+        <div style="text-align:right;">
+          <button type="button" class="btn btn-outline" onclick="TeacherAuth.closeLogin()">Hủy</button>
+          <button type="submit" id="login-submit" class="btn btn-primary">Đăng Nhập</button>
+        </div>
+      </form>
     </div>
   </div>
 

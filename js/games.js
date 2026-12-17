@@ -1,122 +1,30 @@
 /**
- * Module Quản Lý & Tích Hợp Link Trò Chơi Học Tập (Kahoot, Quizizz, Wordwall, Quizlet)
+ * Trò chơi học tập (Kahoot, Quizizz, Wordwall, Quizlet...). Dữ liệu: Store collection "games".
  */
-
 class GamesManager {
   constructor() {
     this.games = [];
-    this.loadGamesFromStorage();
-  }
-
-  loadGamesFromStorage() {
-    try {
-      const stored = localStorage.getItem('MEDIEVAL_GAMES');
-      if (stored) {
-        const storedGames = JSON.parse(stored);
-        if (storedGames && storedGames.length > 0) {
-          this.games = storedGames;
-        }
-      }
-    } catch (e) {
-      console.warn("Could not load games", e);
-    }
-    
-    if (window.FirestoreSync) {
-      FirestoreSync.listen('MEDIEVAL_GAMES', (data) => {
-        if (data) {
-          this.games = data;
-          this.renderGamesView();
-        }
-      });
-    }
-  }
-
-  saveGamesToStorage() {
-    try {
-      localStorage.setItem('MEDIEVAL_GAMES', JSON.stringify(this.games));
-      if (window.FirestoreSync) {
-        FirestoreSync.save('MEDIEVAL_GAMES', this.games);
-      }
-    } catch (e) {
-      console.warn("Could not save games", e);
-    }
+    this.platform = 'all';
   }
 
   renderGamesView() {
     const container = document.getElementById('app-content-body');
     if (!container) return;
-
+    const pill = (p, label) => `<button class="btn btn-outline ${this.platform === p ? 'active-toggle' : ''}" onclick="gamesManager.filterPlatform('${p}')">${label}</button>`;
     container.innerHTML = `
       <div class="animated-fade-in" style="max-width: 1050px; margin: 0 auto;">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:24px; flex-wrap:wrap; gap:16px;">
-          <div>
-            <h2 style="font-family:var(--font-heading); font-size:1.8rem; color:var(--primary);"><i class="fa-solid fa-gamepad"></i> Trò Chơi Học Tập & Khởi Động Lớp Học</h2>
-            <p style="color:var(--text-muted);">Tích hợp liên kết Kahoot, Quizizz, Wordwall, Quizlet tạo không gian học tập sôi nổi.</p>
-          </div>
-          <button class="btn teacher-only btn-primary" onclick="gamesManager.openAddGameModal()">
-            <i class="fa-solid fa-plus"></i> Thêm Link Trò Chơi Mới
-          </button>
-        </div>
-
-        <!-- Filter Platform Pills -->
+        ${app.pageHeader('fa-gamepad', 'Trò Chơi Học Tập & Khởi Động', 'Liên kết Kahoot, Quizizz, Wordwall, Quizlet cho tiết học sôi nổi.', 'games', 'Thêm trò chơi')}
         <div style="display:flex; gap:10px; margin-bottom:24px; flex-wrap:wrap;">
-          <button class="btn btn-outline active-toggle" onclick="gamesManager.filterPlatform('all', this)">Tất cả Nền tảng</button>
-          <button class="btn btn-outline" onclick="gamesManager.filterPlatform('kahoot', this)"><i class="fa-solid fa-bolt" style="color:#46178F"></i> Kahoot!</button>
-          <button class="btn btn-outline" onclick="gamesManager.filterPlatform('quizizz', this)"><i class="fa-solid fa-circle-question" style="color:#8854D0"></i> Quizizz</button>
-          <button class="btn btn-outline" onclick="gamesManager.filterPlatform('wordwall', this)"><i class="fa-solid fa-compass" style="color:#20BF6B"></i> Wordwall</button>
-          <button class="btn btn-outline" onclick="gamesManager.filterPlatform('quizlet', this)"><i class="fa-solid fa-layer-group" style="color:#4257B2"></i> Quizlet</button>
+          ${pill('all', 'Tất cả nền tảng')}
+          ${pill('kahoot', '<i class="fa-solid fa-bolt" style="color:#46178F"></i> Kahoot!')}
+          ${pill('quizizz', '<i class="fa-solid fa-circle-question" style="color:#8854D0"></i> Quizizz')}
+          ${pill('wordwall', '<i class="fa-solid fa-compass" style="color:#20BF6B"></i> Wordwall')}
+          ${pill('quizlet', '<i class="fa-solid fa-layer-group" style="color:#4257B2"></i> Quizlet')}
         </div>
-
-        <!-- Games Grid -->
         <div id="games-grid-container" class="games-grid">
-          ${this.renderGamesGrid(this.games)}
+          ${this.renderGamesGrid(this.platform === 'all' ? this.games : this.games.filter(g => g.platform === this.platform))}
         </div>
-      </div>
-
-      <!-- Add Game Modal Container -->
-      <div id="add-game-modal" class="modal-overlay" style="display:none;" onclick="gamesManager.closeAddGameModal()">
-        <div class="modal-card animated-fade-in" onclick="event.stopPropagation()" style="max-width:560px;">
-          <h3 style="font-family:var(--font-heading); color:var(--primary); margin-bottom:16px;"><i class="fa-solid fa-gamepad"></i> Thêm Trò Chơi Học Tập Mới</h3>
-          
-          <div style="margin-bottom:12px;">
-            <label style="display:block; font-weight:600; font-size:0.85rem; margin-bottom:4px;">Tên Trò Chơi / Thử Thách:</label>
-            <input type="text" id="new-game-title" placeholder="VD: Kahoot: Ôn tập Hịch Tướng Sĩ" style="width:100%; padding:8px 12px; border-radius:8px; border:1px solid var(--border-color); background:var(--bg-parchment);">
-          </div>
-
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px;">
-            <div>
-              <label style="display:block; font-weight:600; font-size:0.85rem; margin-bottom:4px;">Nền Tảng Trò Chơi:</label>
-              <select id="new-game-platform" style="width:100%; padding:8px 12px; border-radius:8px; border:1px solid var(--border-color); background:var(--bg-parchment);">
-                <option value="kahoot">Kahoot!</option>
-                <option value="quizizz">Quizizz</option>
-                <option value="wordwall">Wordwall</option>
-                <option value="quizlet">Quizlet</option>
-                <option value="blooket">Blooket / Khác</option>
-              </select>
-            </div>
-            <div>
-              <label style="display:block; font-weight:600; font-size:0.85rem; margin-bottom:4px;">Mã Game PIN (Nếu có):</label>
-              <input type="text" id="new-game-pin" placeholder="VD: 123 456" style="width:100%; padding:8px 12px; border-radius:8px; border:1px solid var(--border-color); background:var(--bg-parchment);">
-            </div>
-          </div>
-
-          <div style="margin-bottom:12px;">
-            <label style="display:block; font-weight:600; font-size:0.85rem; margin-bottom:4px;">Đường Dẫn Liên Kết (URL):</label>
-            <input type="text" id="new-game-url" placeholder="https://kahoot.it/..." style="width:100%; padding:8px 12px; border-radius:8px; border:1px solid var(--border-color); background:var(--bg-parchment);">
-          </div>
-
-          <div style="margin-bottom:16px;">
-            <label style="display:block; font-weight:600; font-size:0.85rem; margin-bottom:4px;">Mô Tả Ngắn Trò Chơi:</label>
-            <textarea id="new-game-desc" rows="3" placeholder="Trò chơi trắc nghiệm 10 câu hỏi dành cho tiết học khởi động..." style="width:100%; padding:8px 12px; border-radius:8px; border:1px solid var(--border-color); background:var(--bg-parchment);"></textarea>
-          </div>
-
-          <div style="display:flex; justify-content:flex-end; gap:10px;">
-            <button class="btn btn-outline" onclick="gamesManager.closeAddGameModal()">Hủy</button>
-            <button class="btn btn-primary" onclick="gamesManager.saveNewGame()">Lưu Trò Chơi</button>
-          </div>
-        </div>
-      </div>
-    `;
+      </div>`;
   }
 
   renderGamesGrid(gamesList) {
@@ -134,106 +42,35 @@ class GamesManager {
       else if (game.platform === 'quizlet') { badgeBg = "#4257B2"; icon = "fa-layer-group"; }
 
       return `
-        <div class="game-card animated-fade-in">
+        <div class="game-card animated-fade-in ed-item">
+          ${Editor.tools('games', game.id)}
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
             <span class="game-platform-badge" style="background:${badgeBg}; color:#FFF;">
-              <i class="fa-solid ${icon}"></i> ${game.platformName || game.platform.toUpperCase()}
+              <i class="fa-solid ${icon}"></i> ${esc(game.platformName || String(game.platform || '').toUpperCase())}
             </span>
-            ${game.gamePin ? `<span class="game-pin-badge"><i class="fa-solid fa-key"></i> PIN: <strong>${game.gamePin}</strong></span>` : ''}
+            ${game.gamePin ? `<span class="game-pin-badge"><i class="fa-solid fa-key"></i> PIN: <strong>${esc(game.gamePin)}</strong></span>` : ''}
           </div>
 
-          <h3 style="font-family:var(--font-heading); font-size:1.2rem; color:var(--text-main); margin-bottom:6px;">${game.title}</h3>
-          <p style="font-size:0.82rem; color:var(--primary); font-weight:600; margin-bottom:10px;">Gắn với bài: ${game.workTitle || 'Chung'}</p>
-          <p style="font-size:0.88rem; color:var(--text-muted); margin-bottom:20px; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden;">${game.description}</p>
+          <h3 style="font-family:var(--font-heading); font-size:1.2rem; color:var(--text-main); margin-bottom:6px;">${esc(game.title)}</h3>
+          <p style="font-size:0.82rem; color:var(--primary); font-weight:600; margin-bottom:10px;">Gắn với bài: ${esc(game.workTitle || 'Chung')}</p>
+          <p style="font-size:0.88rem; color:var(--text-muted); margin-bottom:20px; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden;">${esc(game.description)}</p>
 
           <div style="display:flex; gap:8px; margin-top:auto;">
-            <a href="${game.url}" target="_blank" class="btn btn-accent" style="flex:1; justify-content:center; text-decoration:none;">
+            <a href="${esc(game.url)}" target="_blank" class="btn btn-accent" style="flex:1; justify-content:center; text-decoration:none;">
               <i class="fa-solid fa-play"></i> VÀO CHƠI NGAY
             </a>
             ${game.gamePin ? `
-              <button class="btn btn-outline" style="padding:8px 12px;" title="Sao chép mã PIN" onclick="navigator.clipboard.writeText('${game.gamePin}'); alert('Đã sao chép mã PIN: ${game.gamePin}');">
+              <button class="btn btn-outline" style="padding:8px 12px;" title="Sao chép mã PIN" onclick="navigator.clipboard.writeText(this.dataset.pin); Editor.toast('Đã sao chép mã PIN ' + this.dataset.pin);" data-pin="${esc(game.gamePin)}">
                 <i class="fa-solid fa-copy"></i>
               </button>
             ` : ''}
-            <button class="btn teacher-only btn-outline" style="padding:8px 12px; color:#DC3545; border-color:#DC3545;" title="Xóa trò chơi" onclick="gamesManager.deleteGame('${game.id}')">
-              <i class="fa-solid fa-trash"></i>
-            </button>
           </div>
         </div>
       `;
     }).join('');
   }
 
-  openAddGameModal() {
-    document.getElementById('add-game-modal').style.display = 'flex';
-  }
-
-  closeAddGameModal() {
-    document.getElementById('add-game-modal').style.display = 'none';
-  }
-
-  saveNewGame() {
-    if (!window.isTeacher) { alert('Chỉ giáo viên mới có quyền thao tác!'); return; }
-    const title = document.getElementById('new-game-title').value;
-    const platform = document.getElementById('new-game-platform').value;
-    const pin = document.getElementById('new-game-pin').value;
-    const url = document.getElementById('new-game-url').value;
-    const desc = document.getElementById('new-game-desc').value;
-
-    if (!title || !url) {
-      alert("Vui lòng điền tiêu đề trò chơi và đường dẫn URL!");
-      return;
-    }
-
-    let platformName = "Kahoot!";
-    if (platform === 'quizizz') platformName = "Quizizz";
-    else if (platform === 'wordwall') platformName = "Wordwall";
-    else if (platform === 'quizlet') platformName = "Quizlet";
-    else if (platform === 'blooket') platformName = "Blooket";
-
-    const newGame = {
-      id: "game-" + Date.now(),
-      title: title,
-      platform: platform,
-      platformName: platformName,
-      gamePin: pin || "",
-      workTitle: "Tự biên soạn",
-      description: desc || "Trò chơi học tập tương tác cho lớp học.",
-      url: url
-    };
-
-    this.games.unshift(newGame);
-    this.saveGamesToStorage();
-    this.closeAddGameModal();
-    this.renderGamesView();
-
-    alert(`Đã thêm thành công trò chơi "${title}"!`);
-  }
-
-  deleteGame(gameId) {
-    if (!window.isTeacher) { alert('Chỉ giáo viên mới có quyền thao tác!'); return; }
-    if (confirm("Bạn có chắc chắn muốn xóa trò chơi này khỏi danh sách?")) {
-      this.games = this.games.filter(g => g.id !== gameId);
-      this.saveGamesToStorage();
-      this.renderGamesView();
-    }
-  }
-
-  filterPlatform(platform, btnEl) {
-    const btns = btnEl.parentElement.querySelectorAll('.btn');
-    btns.forEach(b => b.classList.remove('active-toggle'));
-    btnEl.classList.add('active-toggle');
-
-    const container = document.getElementById('games-grid-container');
-    if (!container) return;
-
-    let filtered = this.games;
-    if (platform !== 'all') {
-      filtered = this.games.filter(g => g.platform === platform);
-    }
-
-    container.innerHTML = this.renderGamesGrid(filtered);
-  }
+  filterPlatform(platform) { this.platform = platform; this.renderGamesView(); }
 }
 
 const gamesManager = new GamesManager();

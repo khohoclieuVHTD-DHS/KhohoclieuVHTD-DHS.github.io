@@ -213,7 +213,60 @@ const MEDIEVAL_DATA = {
 
   works: [
     {
+      id: "hien-tai-nguyen-khi-quoc-gia",
+      sgk: { lop: 10, tap: 1, bai: 3, trang: 74 },
+      title: "Hiền tài là nguyên khí quốc gia (trích)",
+      authorId: "than-nhan-trung",
+      authorName: "Thân Nhân Trung",
+      year: "1484",
+      periodId: "p1",
+      genre: "Văn bia (chữ Hán)",
+      description: "Trích bài kí khắc trên bia tiến sĩ ở Văn Miếu, khẳng định vai trò của người hiền tài đối với vận mệnh quốc gia và ý nghĩa của việc khắc bia đề danh tiến sĩ.",
+      parallelContent: [],
+      slides: []
+    },
+    {
+      id: "cau-hien-chieu",
+      sgk: { lop: 11, tap: 1, bai: 3, trang: 76 },
+      title: "Cầu hiền chiếu",
+      authorId: "ngo-thi-nham",
+      authorName: "Ngô Thì Nhậm",
+      year: "Cuối Thế kỷ XVIII",
+      periodId: "p3",
+      genre: "Chiếu (chữ Hán)",
+      description: "Bài chiếu Ngô Thì Nhậm soạn thay vua Quang Trung, kêu gọi người hiền tài ra giúp nước, thể hiện tầm nhìn chính trị và thái độ trọng dụng nhân tài.",
+      parallelContent: [],
+      slides: []
+    },
+    {
+      id: "duong-phu-hanh",
+      sgk: { lop: 11, tap: 1, bai: 4, trang: 107 },
+      title: "Dương phụ hành",
+      authorId: "cao-ba-quat",
+      authorName: "Cao Bá Quát",
+      year: "Thế kỷ XIX",
+      periodId: "p3",
+      genre: "Thơ chữ Hán (thể hành)",
+      description: "Bài thơ ghi lại hình ảnh người thiếu phụ phương Tây trên tàu biển, cho thấy cái nhìn mới mẻ, cởi mở của Cao Bá Quát trước con người và văn hóa phương Tây.",
+      parallelContent: [],
+      slides: []
+    },
+    {
+      id: "van-te-nghia-si-can-giuoc",
+      sgk: { lop: 11, tap: 2, bai: 9, trang: 99 },
+      title: "Văn tế nghĩa sĩ Cần Giuộc",
+      authorId: "nguyen-dinh-chieu",
+      authorName: "Nguyễn Đình Chiểu",
+      year: "1861",
+      periodId: "p4",
+      genre: "Văn tế (chữ Nôm)",
+      description: "Bài văn tế khắc họa hình tượng người nông dân nghĩa sĩ hy sinh trong trận tập kích đồn Cần Giuộc, bày tỏ niềm tiếc thương và lòng biết ơn sâu sắc.",
+      parallelContent: [],
+      slides: []
+    },
+    {
       id: "trao-duyen",
+      sgk: { lop: 11, tap: 2, bai: 6, trang: 14 },
       title: "Trao duyên (Trích Truyện Kiều)",
       authorId: "nguyen-du",
       authorName: "Nguyễn Du",
@@ -228,6 +281,7 @@ const MEDIEVAL_DATA = {
     },
     {
       id: "doc-tieu-thanh-ki",
+      sgk: { lop: 11, tap: 2, bai: 6, trang: 17 },
       title: "Độc Tiểu Thanh kí",
       authorId: "nguyen-du",
       authorName: "Nguyễn Du",
@@ -241,6 +295,7 @@ const MEDIEVAL_DATA = {
     },
     {
       id: "chi-khi-anh-hung",
+      sgk: { lop: 11, tap: 2, bai: 6, trang: 29, docThem: true },
       title: "Chí khí anh hùng (Trích Truyện Kiều)",
       authorId: "nguyen-du",
       authorName: "Nguyễn Du",
@@ -254,6 +309,7 @@ const MEDIEVAL_DATA = {
     },
     {
       id: "mong-dac-thai-lien",
+      sgk: { lop: 11, tap: 2, bai: 6, trang: 30, docThem: true },
       title: "Mộng đắc thái liên (Mơ đi hái sen)",
       authorId: "nguyen-du",
       authorName: "Nguyễn Du",
@@ -267,6 +323,7 @@ const MEDIEVAL_DATA = {
     },
     {
       id: "bai-ca-ngat-nguong",
+      sgk: { lop: 11, tap: 2, bai: 9, trang: 95 },
       title: "Bài ca ngất ngưởng",
       authorId: "nguyen-cong-tru",
       authorName: "Nguyễn Công Trứ",
@@ -281,6 +338,7 @@ const MEDIEVAL_DATA = {
     },
     {
       id: "cam-hoai-dang-dung",
+      sgk: { lop: 12, tap: 1, bai: 2, trang: 42 },
       title: "Cảm hoài (Nỗi lòng)",
       authorId: "dang-dung",
       authorName: "Đặng Dung",
@@ -317,6 +375,7 @@ const MEDIEVAL_DATA = {
     },
     {
       id: "hai-khau-linh-tu",
+      sgk: { lop: 12, tap: 1, bai: 4, trang: 94 },
       title: "Hải khẩu linh từ (Đền thiêng cửa bể)",
       authorId: "doan-thi-diem",
       authorName: "Đoàn Thị Điểm",
@@ -350,6 +409,7 @@ const MEDIEVAL_DATA = {
     },
     {
       id: "guong-bau-khuyen-ran-43",
+      sgk: { lop: 10, tap: 2, bai: 6, trang: 22 },
       title: "Gương báu khuyên răn (Bài 43 - Cảnh ngày hè)",
       authorId: "nguyen-trai",
       authorName: "Nguyễn Trãi",
@@ -398,6 +458,7 @@ const MEDIEVAL_DATA = {
     },
     {
       id: "tan-vien-tu-phan-su-luc",
+      sgk: { lop: 10, tap: 1, bai: 1, trang: 15 },
       title: "Chuyện chức phán sự đền Tản Viên",
       authorId: "nguyen-du-truyen-ky",
       authorName: "Nguyễn Dữ",
@@ -424,6 +485,7 @@ const MEDIEVAL_DATA = {
     },
     {
       id: "duc-thuy-son",
+      sgk: { lop: 10, tap: 2, bai: 6, trang: 24 },
       title: "Dục Thúy Sơn (Núi Dục Thúy)",
       authorId: "nguyen-trai",
       authorName: "Nguyễn Trãi",
@@ -446,6 +508,7 @@ const MEDIEVAL_DATA = {
     },
     {
       id: "ngon-chi-bai-3",
+      sgk: { lop: 10, tap: 2, bai: 6, trang: 34, docThem: true },
       title: "Ngôn chí (Bài 3)",
       authorId: "nguyen-trai",
       authorName: "Nguyễn Trãi",
@@ -468,6 +531,7 @@ const MEDIEVAL_DATA = {
     },
     {
       id: "bach-dang-hai-khau",
+      sgk: { lop: 10, tap: 2, bai: 6, trang: 35, docThem: true },
       title: "Bạch Đằng hải khẩu",
       authorId: "nguyen-trai",
       authorName: "Nguyễn Trãi",
@@ -490,6 +554,7 @@ const MEDIEVAL_DATA = {
     },
     {
       id: "binh-ngo-dai-cao",
+      sgk: { lop: 10, tap: 2, bai: 6, trang: 11 },
       title: "Bình Ngô Đại Cáo",
       authorId: "nguyen-trai",
       authorName: "Nguyễn Trãi",
@@ -540,91 +605,8 @@ const MEDIEVAL_DATA = {
           teacherNotes: "Giáo viên nhấn mạnh bối cảnh lịch sử năm 1428."
         }
       ]
-    },
-    {
-      id: "truyen-kieu-chi-em-thuy-kieu",
-      title: "Truyện Kiều - Chị Em Thúy Kiều",
-      authorId: "nguyen-du",
-      authorName: "Nguyễn Du",
-      year: "Đầu thế kỷ XIX",
-      periodId: "p3",
-      genre: "Truyện thơ Nôm (Lục bát)",
-      description: "Đoạn trích miêu tả vẻ đẹp kiều diễm, tài năng và dự báo số phận trớ trêu của hai chị em Thúy Kiều, Thúy Vân.",
-      hanNomUrl: "https://hannom.misa.vn/",
-      nomDictionaryLink: "http://nomfoundation.org/nom-project/Tale-of-Kieu",
-      writingPrompt: "Phân tích nghệ thuật ước lệ tượng trưng và đòn bẩy miêu tả nhân vật của Nguyễn Du trong đoạn trích 'Chị em Thúy Kiều' (khoảng 200 chữ).",
-      mindmap: {
-        title: "Sơ Đồ Bố Cục Chị Em Thúy Kiều",
-        nodes: [
-          { id: "k1", label: "1. 4 câu đầu: Vẻ đẹp chung 2 chị em", details: "Đầu lòng hai ả tố nga - Mai cốt cách, Tuyết tinh thần." },
-          { id: "k2", label: "2. 4 câu tiếp: Vẻ đẹp Thúy Vân", details: "Khuôn mặt đầy đặn, nét ngài nở dầy -> Thiên nhiên 'thua, nhường'." },
-          { id: "k3", label: "3. 12 câu tiếp: Vẻ đẹp Thúy Kiều", details: "Nghệ thuật đòn bẩy: Thu thủy, Xuân sơn -> Thiên nhiên 'ghen, hờn'." }
-        ]
-      },
-      parallelContent: [
-        {
-          lineNo: 1,
-          hanOriginal: "𥫣𪢅頭𡮤雲𩇢 / 𥘠𥘯𩈘𪦆𪹤雙",
-          sinoVietnamese: "Đầu lòng hai ả tố nga, / Thúy Kiều là chị em là Thúy Vân.",
-          translation: "Đầu lòng hai ả tố nga, / Thúy Kiều là chị em là Thúy Vân.",
-          notes: "Giới thiệu hai người con gái đẹp.",
-          allusions: ["to-nga"]
-        }
-      ],
-      slides: [
-        {
-          slideNo: 1,
-          title: "ĐOẠN TRÍCH: CHỊ EM THÚY KIỀU",
-          subtitle: "Bút Pháp Ước Lệ Của Nguyễn Du",
-          type: "intro",
-          content: [
-            "**Vị trí đoạn trích**: Thuộc phần mở đầu 'Gặp gỡ và đính ước'.",
-            "**Thể thơ**: Lục bát Nôm."
-          ],
-          teacherNotes: "Hướng dẫn học sinh đọc diễn cảm."
-        }
-      ]
     }
-  ],
 
-  comparativePairs: [
-    {
-      id: "comp-1",
-      title: "So sánh Bức Họa Chân Dung: Thúy Vân vs Thúy Kiều",
-      workId1: "truyen-kieu-chi-em-thuy-kieu",
-      section1Title: "Chân Dạng Thúy Vân (Phúc Hậu)",
-      content1: "Khuôn mặt đầy đặn nét ngài nở dầy / Hoa cười ngọc thốt đoan trang / Mây thua nước tóc tuyết nhường màu da.\n-> Dự báo số phận bình yên, êm ấm.",
-      workId2: "truyen-kieu-chi-em-thuy-kieu",
-      section2Title: "Chân Dung Thúy Kiều (Sắc Sảo Bạc Mệnh)",
-      content2: "Làn thu thủy nét xuân sơn / Hoa ghen thua thắm liễu hờn kém xanh / Một hai nghiêng nước nghiêng thành.\n-> Dự báo số phận tài hoa gánh giông bão.",
-      analysis: "Nguyễn Du miêu tả Vân trước làm đòn bẩy tôn Kiều lên. Thái độ thiên nhiên với Vân là 'thua, nhường' (hòa hợp); với Kiều là 'ghen, hờn' (đố kỵ, trớ trêu)."
-    },
-    {
-      id: "comp-2",
-      title: "So sánh Tuyên Ngôn Độc Lập: Nam Quốc Sơn Hà vs Bình Ngô Đại Cáo",
-      workId1: "nam-quoc-son-ha",
-      section1Title: "Nam Quốc Sơn Hà (1077)",
-      content1: "Nam quốc sơn hà Nam đế cư / Tiệt nhiên định phận tại thiên thư.\n-> Khẳng định chủ quyền qua Sách Trời (Thiên Thư) & Danh xưng Nam Đế.",
-      workId2: "binh-ngo-dai-cao",
-      section2Title: "Bình Ngô Đại Cáo (1428)",
-      content2: "Thực vi văn hiến chi bang / Sơn xuyên phong vực ký thù / Nam bắc phong tục diệc dị.\n-> Khẳng định chủ quyền toàn diện: Văn hiến, Lãnh thổ, Phong tục, Triều đại, Hào kiệt.",
-      analysis: "Bình Ngô Đại Cáo kế thừa và phát triển tư tưởng Nam Quốc Sơn Hà từ chủ quyền lãnh thổ thần linh đến tư tưởng Nhân nghĩa và Văn hiến lâu đời."
-    }
-  ],
-
-  writingPromptsList: [
-    {
-      id: "wp-1",
-      workTitle: "Bình Ngô Đại Cáo (Nguyễn Trãi)",
-      prompt: "Viết một đoạn văn nghị luận (khoảng 150 - 200 chữ) trình bày suy nghĩ của em về tư tưởng Nhân nghĩa trong bài 'Bình Ngô Đại Cáo' và bài học đối với thế hệ trẻ ngày nay.",
-      outline: "1. Mở đoạn: Nêu tư tưởng Nhân nghĩa của Nguyễn Trãi.\n2. Thân đoạn: Phân tích 2 khía cạnh (An dân & Trừ bạo). Rút ra bài học sống có trách nhiệm, yêu thương con người.\n3. Kết đoạn: Khẳng định giá trị thời đại của tư tưởng."
-    },
-    {
-      id: "wp-2",
-      workTitle: "Truyện Kiều - Chị Em Thúy Kiều (Nguyễn Du)",
-      prompt: "Phân tích nghệ thuật ước lệ tượng trưng và đòn bẩy miêu tả nhân vật của Nguyễn Du trong đoạn trích 'Chị em Thúy Kiều' (khoảng 200 chữ).",
-      outline: "1. Mở đoạn: Giới thiệu vị trí đoạn trích và tài năng miêu tả con người của Nguyễn Du.\n2. Thân đoạn: Phân tích ước lệ tượng trưng (hoa, tuyết, mây, thu thủy) & nghệ thuật đòn bẩy tả Vân để tôn Kiều.\n3. Kết đoạn: Đánh giá đỉnh cao ngôn từ thơ Nôm."
-    }
   ],
 
   quizzes: [
