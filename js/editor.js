@@ -35,13 +35,15 @@ const ED_SCHEMAS = {
     { key: 'style', label: 'Phong cách nghệ thuật', type: 'textarea', rows: 2 },
     { key: 'majorWorks', label: 'Tác phẩm tiêu biểu (mỗi dòng một tác phẩm)', type: 'list' },
     { key: 'quote', label: 'Câu thơ / câu nói tiêu biểu', type: 'textarea', rows: 2 },
-    { key: 'avatar', label: 'Ảnh chân dung (đường link ảnh)', type: 'text', hint: 'Để trống sẽ dùng biểu tượng mặc định.' }
+    { key: 'avatar', label: 'Ảnh chân dung (đường link ảnh)', type: 'text', hint: 'Để trống sẽ dùng biểu tượng mặc định.' },
+    { key: 'videos', label: 'Video (mỗi dòng một video: Tiêu đề | đường link)', type: 'list', rows: 3, hint: 'Dán link YouTube, Google Drive (đã chia sẻ "Bất kỳ ai có đường liên kết"), Vimeo hoặc tệp .mp4. Ví dụ: Cuộc đời Nguyễn Trãi | https://youtu.be/xxxxxxxxxxx' }
   ],
   periods: [
     { key: 'name', label: 'Tên giai đoạn (thời gian)', type: 'text', required: true },
     { key: 'title', label: 'Tiêu đề / đặc điểm cốt lõi', type: 'text' },
     { key: 'description', label: 'Bối cảnh lịch sử – xã hội', type: 'textarea', rows: 4 },
-    { key: 'characteristics', label: 'Đặc điểm nổi bật (mỗi dòng một ý)', type: 'list' }
+    { key: 'characteristics', label: 'Đặc điểm nổi bật (mỗi dòng một ý)', type: 'list' },
+    { key: 'videos', label: 'Video (mỗi dòng một video: Tiêu đề | đường link)', type: 'list', rows: 3, hint: 'Dán link YouTube, Google Drive (đã chia sẻ "Bất kỳ ai có đường liên kết"), Vimeo hoặc tệp .mp4. Ví dụ: Cuộc đời Nguyễn Trãi | https://youtu.be/xxxxxxxxxxx' }
   ],
   quizzes: [
     { key: 'question', label: 'Câu hỏi', type: 'textarea', rows: 2, required: true },
@@ -206,6 +208,10 @@ const Editor = {
       if (!o.sgk || !o.sgk.lop) delete o.sgk;
       else ['tap', 'bai', 'trang'].forEach(k => { if (o.sgk[k] == null) o.sgk[k] = 0; });
       if (!o.authorId) delete o.authorId;
+    }
+    if ((name === 'authors' || name === 'periods') && (o.videos || []).length) {
+      const bad = o.videos.filter(l => { const k = l.lastIndexOf('|'); return !VideoPlayer.parse((k > 0 ? l.slice(k + 1) : l).trim()); });
+      if (bad.length) { alert('Dòng video chưa có đường link hợp lệ (phải bắt đầu bằng https://):\n' + bad.join('\n')); return null; }
     }
     if (name === 'games') {
       const m = { kahoot: 'Kahoot!', quizizz: 'Quizizz', wordwall: 'Wordwall', quizlet: 'Quizlet', blooket: 'Blooket', other: 'Khác' };

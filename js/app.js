@@ -94,16 +94,6 @@ class MedievalApp {
             <span class="hero-tag"><i class="fa-solid fa-graduation-cap"></i> Tài Liệu Giảng Dạy Văn Học</span>
             <h1 class="hero-title">Văn Học Trung Đại Việt Nam</h1>
             <p class="hero-desc">Hệ thống tra cứu tác phẩm, đối chiếu bản dịch Hán - Nôm, giải nghĩa Điển tích, soi luật Bằng-Trắc, kho tài liệu Word/PPT/PDF và trò chơi học tập.</p>
-            <div class="hero-stats">
-              <div class="stat-item">
-                <span class="stat-number">${MEDIEVAL_DATA.periods.length}</span>
-                <span class="stat-label">Giai đoạn Lịch sử</span>
-              </div>
-              <div class="stat-item">
-                <span class="stat-number">100%</span>
-                <span class="stat-label">Chuẩn GDPT 2018</span>
-              </div>
-            </div>
           </div>
         </div>
 
@@ -227,6 +217,7 @@ class MedievalApp {
         <p class="author-bio">${esc(a.bio)}</p>
         ${a.quote ? `<p style="font-style:italic; font-size:0.85rem; color:var(--primary); margin-bottom:8px;">“${esc(a.quote)}”</p>` : ''}
         ${works ? `<div style="margin-top:auto; width:100%; text-align:left; background:var(--bg-parchment); padding:10px; border-radius:8px; font-size:0.82rem;"><strong>Tác phẩm tiêu biểu:</strong> ${esc(works)}</div>` : ''}
+        ${VideoPlayer.block('authors', a)}
       </div>`;
     }).join('');
   }
@@ -269,6 +260,7 @@ class MedievalApp {
           <ul style="margin-top:6px; padding-left:20px; font-size:0.88rem; color:var(--text-muted);">
             ${p.characteristics.map(c => `<li style="margin-bottom:4px;">${esc(c)}</li>`).join('')}
           </ul></div>` : ''}
+        ${VideoPlayer.block('periods', p)}
       </div>`).join('');
   }
 
@@ -348,6 +340,18 @@ class MedievalApp {
             <i class="fa-solid fa-cloud-arrow-up"></i> ${Store.migrated ? 'Chuyển lại (ghi đè bằng dữ liệu gốc)' : 'Chuyển dữ liệu lên máy chủ'}</button>
         </div>
 
+        ${(() => { const miss = Store.migrated || Store.mode === 'local' ? Store.findEmptyFromSeed() : []; return `
+        <div class="ad-section${miss.length ? ' ad-alert' : ''}">
+          <h3>Khôi phục văn bản bị trống</h3>
+          ${miss.length ? `<p><b>${miss.length} bài</b> đang bị trống ở những ô mà dữ liệu gốc có nội dung:</p>
+            <ul class="ad-miss">${miss.map(r => `<li><b>${esc((MEDIEVAL_DATA.works.find(w => w.id === r.id) || {}).title || r.id)}</b>: ${esc(r.miss.map(f => ({ han: 'Hán Nôm', quocNgu: 'Phiên âm', vanBan: 'Văn bản tiếng Việt', vanBanSgk: 'Văn bản SGK', dichNghia: 'Dịch nghĩa', dichTho: 'Dịch thơ', giaiThich: 'Giải thích', chuGiai: 'Chú giải', chuThich: 'Chú thích', nguon: 'Nguồn' })[f] || f).concat(r.imgs ? ['Ảnh'] : []).join(', '))}</li>`).join('')}</ul>
+            <p>Bấm nút dưới để điền lại <b>chỉ những ô đang trống</b> bằng dữ liệu gốc; ô nào đã có nội dung (do bạn sửa) được giữ nguyên.</p>
+            <button class="btn btn-primary" onclick="app.runRepair()"><i class="fa-solid fa-kit-medical"></i> Khôi phục ${miss.length} bài</button>`
+          : '<p>Không có bài nào bị trống so với dữ liệu gốc.</p>'}
+        </div>`; })()}
+
+        ${this.extraWorksSection()}
+
         <div class="ad-section">
           <h3>2. Số lượng mục</h3>
           <table class="ad-table"><thead><tr><th>Loại nội dung</th><th>Dữ liệu gốc (mã nguồn)</th><th>Đang hiển thị</th></tr></thead><tbody>${rows}</tbody></table>
@@ -394,6 +398,61 @@ class MedievalApp {
       alert('Chuyển dữ liệu không thành công, xem Nhật ký.');
     }
     const b2 = document.getElementById('ad-migrate'); if (b2) b2.disabled = false;
+  }
+
+  // Tác phẩm không có trong dữ liệu gốc (thường là bản thêm tay ở phiên bản web cũ, bị chuyển lên cùng lúc)
+  extraWorks() {
+    const seedIds = new Set((Store.seed.works || []).map(w => w.id));
+    const norm = x => String(x || '').split('(')[0].normalize('NFC').toLowerCase().replace(/[^\p{L}\p{N} ]/gu, '').replace(/\s+/g, ' ').trim();
+    const seedTitles = (Store.seed.works || []).map(w => norm(w.title)).filter(Boolean);
+    return MEDIEVAL_DATA.works.filter(w => !seedIds.has(w.id)).map(w => {
+      const t = norm(w.title);
+      const dup = !!t && seedTitles.some(st => st === t || st.includes(t) || t.includes(st));
+      return { w, dup };
+    });
+  }
+
+  extraWorksSection() {
+    if (Store.mode === 'cloud' && !Store.migrated) return '';
+    const list = this.extraWorks();
+    if (!list.length) return '';
+    const nd = list.filter(x => x.dup).length;
+    return `
+        <div class="ad-section ad-alert">
+          <h3>Tác phẩm ngoài dữ liệu gốc (${list.length})</h3>
+          <p>Các tác phẩm dưới đây không thuộc 17 tác phẩm gốc, phần lớn được thêm tay ở phiên bản web cũ. <b>${nd}</b> mục trùng tên với tác phẩm gốc đã được đánh dấu sẵn. Kiểm tra lại, bỏ dấu những mục muốn giữ rồi bấm Xoá.</p>
+          <div class="ad-extra">
+            ${list.map(({ w, dup }) => `<label class="ad-ex-item"><input type="checkbox" class="ad-ex-cb" value="${esc(w.id)}" ${dup ? 'checked' : ''}>
+              <span><b>${esc(w.title)}</b>${dup ? ' <span class="ad-tag">trùng tên</span>' : ''}<br><small>${esc([w.authorName, w.genre, w.year].filter(Boolean).join(' · '))} — mã: ${esc(w.id)}</small></span></label>`).join('')}
+          </div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:12px;">
+            <button class="btn btn-outline btn-sm" onclick="document.querySelectorAll('.ad-ex-cb').forEach(c => c.checked = true)">Chọn tất cả</button>
+            <button class="btn btn-outline btn-sm" onclick="document.querySelectorAll('.ad-ex-cb').forEach(c => c.checked = false)">Bỏ chọn tất cả</button>
+            <button class="btn btn-primary" onclick="app.removeExtraWorks()"><i class="fa-solid fa-trash"></i> Xoá các tác phẩm đã chọn</button>
+          </div>
+        </div>`;
+  }
+
+  async removeExtraWorks() {
+    const ids = [...document.querySelectorAll('.ad-ex-cb:checked')].map(c => c.value);
+    if (!ids.length) { alert('Chưa chọn tác phẩm nào.'); return; }
+    if (!confirm(`Xoá ${ids.length} tác phẩm đã chọn? Nên tải bản sao lưu trước nếu chưa chắc.`)) return;
+    try {
+      for (const id of ids) {
+        const w = MEDIEVAL_DATA.works.find(x => x.id === id);
+        await Store.remove('works', id);
+        if (Store.items('workTexts').some(x => x.id === id)) await Store.remove('workTexts', id);
+        this.logAdmin(`✓ Đã xoá: ${w ? w.title : id}`);
+      }
+      Editor.toast(`Đã xoá ${ids.length} tác phẩm.`);
+      this.renderView('admin');
+    } catch (e) { this.logAdmin('LỖI: ' + (e.code === 'permission-denied' ? 'máy chủ từ chối ghi (kiểm tra UID).' : e.message)); alert('Xoá không thành công, xem Nhật ký.'); }
+  }
+
+  async runRepair() {
+    if (!confirm('Điền lại các ô đang trống bằng dữ liệu gốc? Ô đã có nội dung được giữ nguyên.')) return;
+    try { await Store.repairFromSeed(m => this.logAdmin(m)); Editor.toast('Đã khôi phục văn bản.'); this.renderView('admin'); }
+    catch (e) { this.logAdmin('LỖI: ' + (e.code === 'permission-denied' ? 'máy chủ từ chối ghi (kiểm tra UID).' : e.message)); alert('Khôi phục không thành công, xem Nhật ký.'); }
   }
 
   async exportBackup(withImages) {

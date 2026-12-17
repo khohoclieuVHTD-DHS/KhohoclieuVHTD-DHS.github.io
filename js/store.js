@@ -217,11 +217,11 @@ const Store = {
   },
 
   // dữ liệu ban đầu = dữ liệu gốc trong code + các chỉnh sửa cũ (appData) đã lưu trên máy chủ
-  async buildInitial(log) {
+  async buildInitial(log, withLegacy) {
     const out = {};
     Object.keys(STORE_DEFS).forEach(n => { out[n] = this.clone(this.seed[n]); });
     const images = [];
-    if (this.mode === 'cloud') {
+    if (this.mode === 'cloud' && withLegacy !== false) {
       const mergeById = (n, extra) => {
         if (!Array.isArray(extra)) return 0;
         extra.forEach(x => { if (!x || !x.id) return; const i = out[n].findIndex(y => y.id === x.id); if (i >= 0) out[n][i] = x; else out[n].push(x); });
@@ -237,7 +237,13 @@ const Store = {
         wt.forEach(it => {
           if (!it || !it.workId) return;
           const i = out.workTexts.findIndex(y => y.id === it.workId);
-          const rec = Object.assign({}, i >= 0 ? out.workTexts[i] : {}, it, { id: it.workId });
+          const rec = Object.assign({}, i >= 0 ? out.workTexts[i] : {});
+          Object.keys(it).forEach(k => {
+            const v = it[k];
+            const empty = v === '' || v == null || (Array.isArray(v) && !v.length);
+            if (!empty || !(k in rec)) rec[k] = v;
+          });
+          rec.id = it.workId;
           delete rec.workId;
           if (i >= 0) out.workTexts[i] = rec; else out.workTexts.push(rec);
           (rec.images || []).forEach(im => { if (im.ref) images.push(im.ref); });
@@ -275,7 +281,10 @@ const Store = {
   async migrate(log) {
     if (!window.isTeacher) throw new Error('Cần đăng nhập Giáo viên.');
     if (this.mode !== 'cloud') throw new Error('Chưa kết nối máy chủ (Firebase).');
-    const { collections, legacyImages } = await this.buildInitial(log);
+    // Lần đầu: gộp cả chỉnh sửa kiểu cũ (appData). Chuyển lại: chỉ dùng dữ liệu gốc, tránh nhập lại tác phẩm cũ.
+    const first = !this.migrated;
+    if (!first) log('Chuyển lại: chỉ dùng dữ liệu gốc trong mã nguồn (không nhập lại dữ liệu kiểu cũ).');
+    const { collections, legacyImages } = await this.buildInitial(log, first);
     await this.writeCollections(collections, log, false);
     let nImg = 0;
     for (const ref of legacyImages) {
@@ -286,6 +295,36 @@ const Store = {
     if (legacyImages.length) log(`✓ Ảnh: ${nImg}/${legacyImages.length}`);
     await this.db().collection('meta').doc('state').set({ migrated: true, migratedAt: new Date().toISOString(), version: 1 });
     log('Hoàn tất. Từ giờ mọi chỉnh sửa được lưu thẳng lên máy chủ.');
+  },
+
+  // Tìm các văn bản trên máy chủ bị trống ở những ô mà dữ liệu gốc có nội dung
+  findEmptyFromSeed() {
+    const fields = ['han', 'quocNgu', 'vanBan', 'vanBanSgk', 'dichNghia', 'dichTho', 'giaiThich', 'chuGiai', 'chuThich', 'nguon'];
+    const cur = this.items('workTexts');
+    const res = [];
+    (this.seed.workTexts || []).forEach(sd => {
+      const c = cur.find(x => x.id === sd.id);
+      const miss = fields.filter(f => (sd[f] || '').trim() && !((c && c[f]) || '').trim());
+      const imgs = !(c && (c.images || []).length) && (sd.images || []).length;
+      if (miss.length || imgs) res.push({ id: sd.id, miss, imgs: !!imgs, current: c, seed: sd });
+    });
+    return res;
+  },
+
+  async repairFromSeed(log) {
+    const cw = this.canWrite(); if (!cw.ok) throw new Error(cw.why);
+    const list = this.findEmptyFromSeed();
+    for (const r of list) {
+      const rec = Object.assign({}, this.clone(r.current || { id: r.id }));
+      r.miss.forEach(f => { rec[f] = r.seed[f]; });
+      if (r.imgs) rec.images = this.clone(r.seed.images);
+      if (r.seed.titleRow !== undefined && rec.titleRow === undefined) rec.titleRow = r.seed.titleRow;
+      rec.id = r.id;
+      await this.save('workTexts', rec);
+      const w = (MEDIEVAL_DATA.works.find(x => x.id === r.id) || {}).title || r.id;
+      log(`✓ ${w}: khôi phục ${r.miss.join(', ')}${r.imgs ? (r.miss.length ? ', ' : '') + 'ảnh' : ''}`);
+    }
+    log(list.length ? `Đã khôi phục ${list.length} bài.` : 'Không có bài nào bị trống.');
   },
 
   async exportAll(withImages) {
