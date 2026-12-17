@@ -1517,3 +1517,4 @@ a.doc-chip:hover { border-color:var(--primary); color:var(--primary); }
   .wd-title-row .wd-han { font-size: 1.5rem; }
   .wd-title-row .wd-qn, .wd-title-row .wd-dn { font-size: 1.25rem; }
 }
+.wd-par3 > .wd-han-pending { align-self: start; margin-top: 10px; }

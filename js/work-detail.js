@@ -230,7 +230,7 @@ class WorkDetail {
     const n = Math.max(H.length, Q.length);
     // Dịch nghĩa: nếu số dòng khớp (thường ít hơn 1 dòng vì không dịch nhan đề) thì đặt ngang hàng từng câu,
     // không khớp thì hiển thị thành một cột liền mạch bên phải.
-    const D = WorkDetail.splitLines(t.dichNghia);
+    const D = WorkDetail.splitLines((t.dichNghia || '').trim() ? t.dichNghia : (WorkDetail.hasHanIn(t) ? '' : t.vanBan));
     const hasTitle = t.titleRow !== false && n > 0;
     let dOff = null;
     if (D.length && D.length === n - (hasTitle ? 1 : 0)) dOff = hasTitle ? 1 : 0;
@@ -277,12 +277,15 @@ class WorkDetail {
       ${this.glossLegend()}`;
   }
 
+  // Tác phẩm chưa có văn bản Hán Nôm: giữ đúng bố cục 3 cột như Bình Ngô đại cáo,
+  // văn bản tiếng Việt (bản dịch) nằm ở cột Dịch nghĩa.
   renderVietOnly(t) {
+    const D = WorkDetail.splitLines((t.dichNghia || '').trim() ? t.dichNghia : t.vanBan);
     return `
-      <div class="wd-head-row"><div>Văn bản Hán Nôm</div><div>Văn bản tiếng Việt</div></div>
-      <div class="wd-row wd-viet-only">
-        <div class="wd-han-pending"><i class="fa-solid fa-hourglass-half"></i> Văn bản Hán Nôm đang được cập nhật.</div>
-        <div class="wd-viet">${WorkDetail.splitLines(t.vanBan).map(l => `<p>${this.glossText(l)}</p>`).join('')}</div>
+      <div class="wd-head-row wd-head3"><div>Văn bản Hán Nôm</div><div>Phiên âm quốc ngữ</div><div>Dịch nghĩa</div></div>
+      <div class="wd-par3">
+        <div class="wd-han-pending"><i class="fa-solid fa-hourglass-half"></i> Văn bản Hán Nôm và phiên âm đang được cập nhật.</div>
+        <div class="wd-dn-col">${D.map(l => `<p>${this.glossText(l)}</p>`).join('')}</div>
       </div>
       ${this.glossLegend()}`;
   }
@@ -331,11 +334,11 @@ class WorkDetail {
     this.prepareGloss(t);
     let main;
     if (this.editMode || WorkDetail.hasHanIn(t)) main = this.renderParallel(t);
-    else if ((t.vanBan || '').trim()) main = this.renderVietOnly(t);
+    else if ((t.vanBan || '').trim() || (t.dichNghia || '').trim()) main = this.renderVietOnly(t);
     else main = `<div class="wd-empty"><i class="fa-solid fa-hourglass-half"></i><p>Văn bản của tác phẩm này đang được cập nhật.</p></div>`;
     const extra = this.editMode ? '' : `
       ${WorkDetail.hasHanIn(t) ? WorkDetail.block('Văn bản theo SGK', t.vanBanSgk, false, 'wd-poem', l => this.glossText(l)) : ''}
-      ${WorkDetail.hasHanIn(t) ? '' : WorkDetail.block('Dịch nghĩa', t.dichNghia, true, '', l => this.glossText(l))}
+      ${!WorkDetail.hasHanIn(t) && (t.dichNghia || '').trim() ? WorkDetail.block('Văn bản tiếng Việt', t.vanBan, false, '', l => this.glossText(l)) : ''}
       ${WorkDetail.block('Dịch thơ', t.dichTho, true, 'wd-poem', l => this.glossText(l))}
       ${WorkDetail.block('Giải thích từ ngữ', t.giaiThich, false)}
       ${this.renderGlossList()}
