@@ -1507,3 +1507,13 @@ a.doc-chip:hover { border-color:var(--primary); color:var(--primary); }
   .wd-dn-col { border-left: 0; padding-left: 0; border-top: 2px solid var(--border-color); }
   .wd-dn-col::before { content: "Dịch nghĩa"; display: block; font-size: .8rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; margin-bottom: 6px; }
 }
+
+/* Hàng nhan đề: 3 ô cùng cỡ, cùng kiểu, căn giữa theo chiều dọc */
+.wd-title-row { align-items: center; }
+.wd-title-row .wd-han { font-size: 1.9rem; font-weight: 600; line-height: 1.4; }
+.wd-title-row .wd-qn,
+.wd-title-row .wd-dn { font-family: inherit; font-size: 1.6rem; font-weight: 700; line-height: 1.4; color: var(--primary); }
+@media (max-width: 700px) {
+  .wd-title-row .wd-han { font-size: 1.5rem; }
+  .wd-title-row .wd-qn, .wd-title-row .wd-dn { font-size: 1.25rem; }
+}
