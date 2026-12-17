@@ -1482,3 +1482,28 @@ a.doc-chip:hover { border-color:var(--primary); color:var(--primary); }
 .ad-al { border:1px solid var(--border-color); border-radius:8px; padding:10px 12px; font-size:.86rem; background:var(--bg-parchment); }
 .ad-al small { color:var(--text-muted); }
 .ad-log { background:#1E1A16; color:#E8E0D0; padding:12px; border-radius:8px; max-height:220px; overflow:auto; font-size:.8rem; white-space:pre-wrap; }
+
+/* ===== 4 KHUNG: mộc bản (nhỏ) | Hán Nôm | Phiên âm | Dịch nghĩa (3 cột bằng nhau) ===== */
+.wd-main { grid-template-columns: minmax(200px, 0.75fr) minmax(0, 3fr); }
+.wd-head-row.wd-head3, .wd-row.wd-row3 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; }
+.wd-par3 { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 28px; }
+.wd-par3 > .wd-text { min-width: 0; }
+.wd-dn, .wd-dn-col { font-size: 1.05rem; line-height: 1.7; font-family: var(--font-serif); color: var(--text-main); }
+.wd-dn-col { padding-top: 10px; }
+.wd-dn-col p { margin: 0 0 10px; }
+.wd-dn-empty { font-family: inherit; font-size: .9rem; }
+.wd-dn-col, .wd-row3 .wd-dn { border-left: 1px solid var(--border-color); padding-left: 16px; }
+.wd-head3 > div:nth-child(3) { padding-left: 17px; }
+@media (max-width: 1200px) {
+  .wd-head-row.wd-head3, .wd-row.wd-row3, .wd-par3 { gap: 16px; }
+  .wd-dn-col, .wd-row3 .wd-dn { padding-left: 10px; }
+}
+@media (max-width: 700px) {
+  .wd-head-row.wd-head3 { grid-template-columns: 1fr 1fr; }
+  .wd-head3 > div:nth-child(3) { display: none; }
+  .wd-row.wd-row3 { grid-template-columns: 1fr 1fr; }
+  .wd-row3 .wd-dn { grid-column: 1 / -1; border-left: 0; padding-left: 0; font-size: .95rem; color: var(--text-muted); }
+  .wd-par3 { grid-template-columns: 1fr; }
+  .wd-dn-col { border-left: 0; padding-left: 0; border-top: 2px solid var(--border-color); }
+  .wd-dn-col::before { content: "Dịch nghĩa"; display: block; font-size: .8rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; margin-bottom: 6px; }
+}

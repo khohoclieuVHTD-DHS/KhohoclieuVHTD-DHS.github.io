@@ -228,6 +228,14 @@ class WorkDetail {
   renderParallel(t) {
     const H = WorkDetail.splitLines(t.han), Q = WorkDetail.splitLines(t.quocNgu);
     const n = Math.max(H.length, Q.length);
+    // Dịch nghĩa: nếu số dòng khớp (thường ít hơn 1 dòng vì không dịch nhan đề) thì đặt ngang hàng từng câu,
+    // không khớp thì hiển thị thành một cột liền mạch bên phải.
+    const D = WorkDetail.splitLines(t.dichNghia);
+    const hasTitle = t.titleRow !== false && n > 0;
+    let dOff = null;
+    if (D.length && D.length === n - (hasTitle ? 1 : 0)) dOff = hasTitle ? 1 : 0;
+    else if (D.length && D.length === n) dOff = 0;
+    const perRow = dOff !== null;
     let rows = '';
     for (let i = 0; i < n; i++) {
       const hLine = H[i] || '', qLine = Q[i] || '';
@@ -244,10 +252,12 @@ class WorkDetail {
       }
       const title = i === 0 && t.titleRow !== false ? ' wd-title-row' : '';
       const selLine = this.editMode && this.sel && this.sel.li === i ? ' wd-sel-line' : '';
+      const dLine = perRow && i >= dOff ? D[i - dOff] : '';
       rows += `
-        <div class="wd-row${title}${selLine}" data-line="${i}">
+        <div class="wd-row${title}${selLine}${perRow ? ' wd-row3' : ''}" data-line="${i}">
           <div class="wd-han">${this.renderHanLine(hLine, i, pairCount, marks) || '&nbsp;'}</div>
           <div class="wd-qn">${this.renderQnLine(qLine, i, this.editMode ? hanChars : hanChars.slice(0, pairCount), marks) || '&nbsp;'}</div>
+          ${perRow ? `<div class="wd-dn">${dLine ? this.glossText(dLine) : '&nbsp;'}</div>` : ''}
         </div>`;
     }
     if (!n && this.editMode) {
@@ -256,8 +266,13 @@ class WorkDetail {
     const issues = WorkDetail.checkAlignment(t.han, t.quocNgu);
     return `
       ${issues.length ? `<div class="wd-warn teacher-only-block"><i class="fa-solid fa-triangle-exclamation"></i> Chưa khớp chữ (chỉ giáo viên thấy):<ul>${issues.slice(0, 8).map(x => `<li>${escHtml(x)}</li>`).join('')}</ul></div>` : ''}
-      <div class="wd-head-row"><div>Văn bản Hán Nôm</div><div>Phiên âm quốc ngữ</div></div>
-      <div class="wd-text">${rows}</div>
+      <div class="wd-head-row wd-head3"><div>Văn bản Hán Nôm</div><div>Phiên âm quốc ngữ</div><div>Dịch nghĩa</div></div>
+      ${perRow ? `<div class="wd-text">${rows}</div>` : `
+      <div class="wd-par3">
+        <div class="wd-text">${rows}</div>
+        <div class="wd-dn-col">${D.length ? D.map(l => `<p>${this.glossText(l)}</p>`).join('')
+          : `<p class="wd-muted wd-dn-empty"><i class="fa-solid fa-hourglass-half"></i> Dịch nghĩa đang được cập nhật.</p>`}</div>
+      </div>`}
       ${this.editMode ? '' : `<p class="wd-hint"><i class="fa-solid fa-hand-pointer"></i> Rê chuột vào một chữ để thấy chữ tương ứng; bấm vào chữ để tra nghĩa trên hvdic.thivien.net.</p>`}
       ${this.glossLegend()}`;
   }
@@ -320,7 +335,7 @@ class WorkDetail {
     else main = `<div class="wd-empty"><i class="fa-solid fa-hourglass-half"></i><p>Văn bản của tác phẩm này đang được cập nhật.</p></div>`;
     const extra = this.editMode ? '' : `
       ${WorkDetail.hasHanIn(t) ? WorkDetail.block('Văn bản theo SGK', t.vanBanSgk, false, 'wd-poem', l => this.glossText(l)) : ''}
-      ${WorkDetail.block('Dịch nghĩa', t.dichNghia, true, '', l => this.glossText(l))}
+      ${WorkDetail.hasHanIn(t) ? '' : WorkDetail.block('Dịch nghĩa', t.dichNghia, true, '', l => this.glossText(l))}
       ${WorkDetail.block('Dịch thơ', t.dichTho, true, 'wd-poem', l => this.glossText(l))}
       ${WorkDetail.block('Giải thích từ ngữ', t.giaiThich, false)}
       ${this.renderGlossList()}
