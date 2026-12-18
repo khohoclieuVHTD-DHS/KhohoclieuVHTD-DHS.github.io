@@ -225,8 +225,9 @@ class MedievalApp {
   /* ================= GIAI ĐOẠN ================= */
   renderPeriodsView(container) {
     container.innerHTML = `
-      <div class="animated-fade-in" style="max-width: 950px; margin:0 auto;">
-        ${this.pageHeader('fa-timeline', 'Tiến Trình Lịch Sử (X – XIX)', 'Các giai đoạn phát triển lớn gắn liền với lịch sử dựng nước và giữ nước.', 'periods', 'Thêm giai đoạn')}
+      <div class="animated-fade-in" style="max-width: 1180px; margin:0 auto;">
+        ${this.pageHeader('fa-timeline', 'Tiến Trình Lịch Sử (XV – XIX)', 'Năm nhóm thời đại làm nền cho 17 tác phẩm: xem video bối cảnh bên trái, mở tác phẩm bên phải.', 'periods', 'Thêm giai đoạn')}
+        ${window.isTeacher && this.periodsOutdated() ? `<div class="ed-note ed-note-warn"><i class="fa-solid fa-triangle-exclamation"></i> Máy chủ đang lưu cách chia giai đoạn cũ. <a href="#" onclick="event.preventDefault(); app.upgradePeriods()">Cập nhật thành 5 nhóm thời đại kèm video</a>.</div>` : ''}
         <div class="search-box">
           <i class="fa-solid fa-magnifying-glass"></i>
           <input type="text" id="period-search-input" placeholder="Tìm giai đoạn..." value="${esc(this.periodSearchQuery)}" oninput="app.filterPeriods(this.value)">
@@ -238,7 +239,7 @@ class MedievalApp {
   filteredPeriods() {
     const q = this.periodSearchQuery;
     if (!q) return MEDIEVAL_DATA.periods;
-    return MEDIEVAL_DATA.periods.filter(p => [p.name, p.title, p.description].some(x => (x || '').toLowerCase().includes(q)));
+    return MEDIEVAL_DATA.periods.filter(p => [p.name, p.title, p.description, ...this.periodWorks(p.id).map(w => w.title)].some(x => (x || '').toLowerCase().includes(q)));
   }
 
   filterPeriods(query) {
@@ -247,21 +248,58 @@ class MedievalApp {
     if (c) c.innerHTML = this.renderPeriodsList(this.filteredPeriods());
   }
 
+  // Mỗi giai đoạn: video bên trái, danh sách tác phẩm bên phải, đặc điểm bên dưới
+  periodWorks(pid) {
+    const key = w => w.sgk ? (w.sgk.lop * 1e6 + (w.sgk.docThem ? 5e5 : 0) + (w.sgk.tap || 0) * 1e4 + (w.sgk.trang || 0)) : 9e9;
+    return MEDIEVAL_DATA.works.filter(w => w.periodId === pid).sort((x, y) => key(x) - key(y));
+  }
+
   renderPeriodsList(list) {
     if (!list || !list.length) return `<div style="text-align:center; padding:40px; color:var(--text-muted);">Không tìm thấy giai đoạn phù hợp.</div>`;
-    return list.map(p => `
+    return list.map((p, idx) => {
+      const works = this.periodWorks(p.id);
+      return `
       <div class="animated-fade-in ed-item period-card">
         ${Editor.tools('periods', p.id)}
-        <span style="font-size:0.8rem; font-weight:700; color:var(--primary); text-transform:uppercase;">${esc(p.name)}</span>
-        <h3 style="font-family:var(--font-heading); font-size:1.4rem; margin:6px 0 12px 0;">${esc(p.title)}</h3>
-        <p style="color:var(--text-main); font-family:var(--font-serif); margin-bottom:14px;">${esc(p.description)}</p>
-        ${(p.characteristics || []).length ? `<div style="background:var(--bg-parchment); padding:14px; border-radius:8px;">
-          <strong style="font-size:0.85rem;">Đặc điểm nổi bật:</strong>
-          <ul style="margin-top:6px; padding-left:20px; font-size:0.88rem; color:var(--text-muted);">
-            ${p.characteristics.map(c => `<li style="margin-bottom:4px;">${esc(c)}</li>`).join('')}
-          </ul></div>` : ''}
-        ${VideoPlayer.block('periods', p)}
-      </div>`).join('');
+        <div class="pd-head">
+          <span class="pd-num">${idx + 1}</span>
+          <div>
+            <span class="pd-years">${esc(p.name)}</span>
+            <h3 class="pd-title">${esc(p.title)}</h3>
+          </div>
+        </div>
+        <p class="pd-desc">${esc(p.description)}</p>
+        <div class="pd-grid">
+          <div class="pd-video">${VideoPlayer.inline('periods', p) || `<div class="pd-novideo"><i class="fa-solid fa-film"></i><span>Chưa có video cho giai đoạn này.</span></div>`}</div>
+          <div class="pd-works">
+            <div class="pd-works-h"><i class="fa-solid fa-book-open"></i> Tác phẩm trong giai đoạn <span>${works.length}</span></div>
+            ${works.length ? `<ol>${works.map(w => `
+              <li><button onclick="workDetail.open('${esc(w.id)}')">
+                <b>${esc(w.title)}</b>
+                <small>${esc(w.authorName || '')}${w.year ? ' · ' + esc(w.year) : ''}${w.sgk ? ` · Lớp ${esc(w.sgk.lop)}` : ''}</small>
+              </button></li>`).join('')}</ol>` : '<p class="pd-empty">Chưa có tác phẩm nào gắn với giai đoạn này.</p>'}
+          </div>
+        </div>
+        ${(p.characteristics || []).length ? `<div class="pd-chars">
+          <strong>Bối cảnh nổi bật</strong>
+          <ul>${p.characteristics.map(c => `<li>${esc(c)}</li>`).join('')}</ul></div>` : ''}
+      </div>`;
+    }).join('');
+  }
+
+  // Dữ liệu trên máy chủ còn theo cách chia 4 giai đoạn cũ?
+  periodsOutdated() {
+    if (Store.mode !== 'cloud' || !Store.migrated) return false;
+    const ids = MEDIEVAL_DATA.periods.map(p => p.id);
+    return !ids.includes('p5') || !MEDIEVAL_DATA.periods.some(p => (p.videos || []).length);
+  }
+
+  async upgradePeriods() {
+    if (!confirm('Thay các giai đoạn trên máy chủ bằng 5 nhóm thời đại mới (kèm video) và xếp lại 17 tác phẩm gốc vào đúng giai đoạn? Các tác phẩm bạn tự thêm không bị đổi.')) return;
+    try {
+      await Store.upgradePeriods();
+      Editor.toast('Đã cập nhật 5 giai đoạn.');
+    } catch (e) { alert('Không cập nhật được: ' + (e.code === 'permission-denied' ? 'máy chủ từ chối ghi (kiểm tra UID).' : e.message)); }
   }
 
   /* ================= CÂU HỎI CỦNG CỐ ================= */

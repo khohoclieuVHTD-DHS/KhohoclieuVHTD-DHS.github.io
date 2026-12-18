@@ -327,6 +327,18 @@ const Store = {
     log(list.length ? `Đã khôi phục ${list.length} bài.` : 'Không có bài nào bị trống.');
   },
 
+  // Chuyển sang 5 nhóm thời đại: ghi đè giai đoạn theo dữ liệu gốc, xếp lại các tác phẩm gốc
+  async upgradePeriods() {
+    const cw = this.canWrite(); if (!cw.ok) throw new Error(cw.why);
+    const seedP = this.seed.periods, seedIds = new Set(seedP.map(p => p.id));
+    for (const p of seedP) await this.save('periods', this.clone(p));
+    for (const p of this.items('periods').slice()) if (!seedIds.has(p.id)) await this.remove('periods', p.id);
+    for (const sw of this.seed.works) {
+      const cur = this.items('works').find(w => w.id === sw.id);
+      if (cur && cur.periodId !== sw.periodId) await this.save('works', Object.assign(this.clone(cur), { periodId: sw.periodId }));
+    }
+  },
+
   async exportAll(withImages) {
     const out = { app: 'van-hoc-trung-dai', version: 1, exportedAt: new Date().toISOString(), mode: this.mode, collections: {} };
     Object.keys(STORE_DEFS).forEach(n => { out.collections[n] = this.clone(this.items(n)); });

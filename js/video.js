@@ -5,6 +5,8 @@
 const VideoPlayer = {
   parse(url) {
     url = String(url || '').trim();
+    // tệp video đặt ngay trong web, ví dụ: assets/video/nguyen-trai.mp4
+    if (/^(\.\/)?assets\/[^\s"'<>]+\.(mp4|webm|ogg|m4v)$/i.test(url)) return { kind: 'video', src: url };
     if (!/^https?:\/\//i.test(url)) return null;
     let m;
     if ((m = url.match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([\w-]{11})/i))) {
@@ -44,6 +46,21 @@ const VideoPlayer = {
           <span class="vid-title">${edEsc(v.title)}</span></button>`;
       }).join('')}
     </div>`;
+  },
+
+  // trình phát đặt thẳng trong trang (video đầu tiên), các video khác thành nút bên dưới
+  inline(coll, item) {
+    const vs = this.list(item);
+    if (!vs.length) return '';
+    const p = this.parse(vs[0].url);
+    const player = p.kind === 'video'
+      ? `<video src="${edEsc(p.src)}" controls preload="none" playsinline${/^(\.\/)?assets\//.test(p.src) ? ` poster="${edEsc(p.src.replace(/\.[a-z0-9]+$/i, '.jpg'))}"` : ''}></video>`
+      : p.kind === 'iframe'
+        ? `<iframe src="${edEsc(p.src)}" title="${edEsc(vs[0].title)}" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`
+        : `<a class="btn btn-outline" href="${edEsc(vs[0].url)}" target="_blank" rel="noopener">Mở video</a>`;
+    const more = vs.length > 1 ? `<div class="vid-more">${vs.slice(1).map((v, j) =>
+      `<button class="pill-btn" onclick="VideoPlayer.openItem('${coll}','${edEsc(item.id)}',${j + 1})"><i class="fa-solid fa-circle-play"></i> ${edEsc(v.title)}</button>`).join('')}</div>` : '';
+    return `<div class="vid-inline">${player}</div><div class="vid-cap"><i class="fa-solid fa-film"></i> ${edEsc(vs[0].title)}</div>${more}`;
   },
 
   openItem(coll, id, i) {

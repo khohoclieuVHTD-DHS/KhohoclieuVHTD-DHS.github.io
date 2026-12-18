@@ -62,47 +62,73 @@ const ALLUSIONS_DB = {
 const MEDIEVAL_DATA = {
   periods: [
     {
-      id: "p1",
-      name: "Thế kỷ X - XV",
-      title: "Giai đoạn Định hình & Khẳng định Chủ quyền",
-      description: "Giai đoạn đất nước giành lại độc lập tự chủ (từ nhà Ngô, Đinh, Tiền Lê đến Lý, Trần, Lê Sơ). Văn học mang đậm hào khí Đông A, chủ nghĩa yêu nước và tinh thần tự hào dân tộc.",
-      characteristics: [
-        "Văn học chữ Hán chiếm ưu thế với các thể loại hành chính - chính luận: Chiếu, Hịch, Cáo, Thơ.",
-        "Văn học chữ Nôm bắt đầu xuất hiện (Nguyễn Trãi với Quốc Âm Thi Tập).",
-        "Cảm hứng chủ đạo: Khẳng định chủ quyền đất nước, lòng yêu nước, tinh thần Nhân nghĩa."
+      "id": "p1",
+      "name": "1407 – 1527",
+      "title": "Chống quân Minh và nhà Lê sơ",
+      "description": "Quân Minh xâm lược, đặt nước ta làm quận Giao Chỉ (1407). Khởi nghĩa Lam Sơn (1418–1427) giành lại độc lập, nhà Lê sơ thành lập năm 1428 và đạt đỉnh cao thời Lê Thánh Tông.",
+      "characteristics": [
+        "Chính trị: Minh thuộc (1407–1427), khởi nghĩa Lam Sơn, nhà Lê sơ; Lê Thánh Tông (1460–1497) ban hành luật Hồng Đức.",
+        "Kinh tế: cho lính về quê sản xuất, khai hoang, đắp đê, phép quân điền.",
+        "Xã hội – văn hóa: Nho giáo độc tôn, khoa cử thịnh đạt; năm 1484 dựng bia tiến sĩ ở Văn Miếu."
+      ],
+      "videos": [
+        "Chống quân Minh và nhà Lê sơ | assets/video/nhom1-chong-minh-le-so.mp4"
       ]
     },
     {
-      id: "p2",
-      name: "Thế kỷ XVI - XVII",
-      title: "Giai đoạn Biến động & Phản ánh Hiện thực",
-      description: "Xã hội phong kiến bắt đầu khủng hoảng, nội chiến Trịnh - Nguyễn. Văn học chuyển hướng phản ánh xung đột xã hội và số phận con người.",
-      characteristics: [
-        "Sự phát triển mạnh mẽ của văn học Nôm và thể loại Truyền kỳ (Truyền kỳ mạn lục).",
-        "Triết lý nhàn dật, phê phán hiện thực (Nguyễn Bỉnh Khiêm).",
-        "Văn học bắt đầu chú ý hơn đến đời sống cá nhân và tâm trạng con người."
+      "id": "p2",
+      "name": "Thế kỷ XVI – XVII",
+      "title": "Lê sơ suy tàn, Mạc và Trịnh – Nguyễn phân tranh",
+      "description": "Nhà Lê sơ suy yếu, Mạc Đăng Dung lập nhà Mạc (1527), Nam – Bắc triều đánh nhau (1533–1592), rồi Trịnh – Nguyễn phân tranh (1627–1672) lấy sông Gianh làm giới tuyến.",
+      "characteristics": [
+        "Chính trị: chiến tranh liên miên, đất nước bị chia cắt.",
+        "Kinh tế: ruộng đồng bỏ hoang, đói kém; thế kỷ XVII thương nghiệp phát triển (Kẻ Chợ, Phố Hiến, Hội An).",
+        "Xã hội – văn hóa: Nho giáo giảm uy tín, trí thức ở ẩn; thể truyền kỳ ra đời; đạo Thiên Chúa truyền vào."
+      ],
+      "videos": [
+        "Mạc – Trịnh – Nguyễn | assets/video/nhom2-mac-trinh-nguyen.mp4"
       ]
     },
     {
-      id: "p3",
-      name: "Thế kỷ XVIII - nửa đầu XIX",
-      title: "Giai đoạn Đỉnh cao Văn học Nôm & Cảm hứng Nhân đạo",
-      description: "Giai đoạn phát triển rực rỡ nhất của văn học trung đại. Phong trào nông dân khởi nghĩa đỉnh cao là Tây Sơn. Văn học mang nặng nỗi niềm nhân đạo.",
-      characteristics: [
-        "Văn học chữ Nôm đạt đến đỉnh cao rực rỡ với các thể Truyện thơ Nôm, Ngâm khúc, Thơ Nôm đường luật.",
-        "Trào lưu nhân đạo chủ nghĩa: Đề cao quyền sống, khát vọng hạnh phúc, cảm thông sâu sắc với phụ nữ.",
-        "Các kiệt tác: Truyện Kiều (Nguyễn Du), Chinh phụ ngâm, Thơ Hồ Xuân Hương, Bích Câu kỳ ngộ."
+      "id": "p3",
+      "name": "Thế kỷ XVIII",
+      "title": "Khủng hoảng Lê – Trịnh và phong trào Tây Sơn",
+      "description": "Chính quyền Lê – Trịnh và chúa Nguyễn mục nát, khởi nghĩa nông dân bùng nổ. Tây Sơn khởi nghĩa (1771), lật đổ họ Trịnh (1786), Quang Trung đại phá quân Thanh (1789).",
+      "characteristics": [
+        "Chính trị: chúa Trịnh lấn át vua Lê; khởi nghĩa nông dân thập niên 1740; phong trào Tây Sơn.",
+        "Kinh tế: ruộng đất bị chiếm đoạt, mất mùa, dân phiêu tán.",
+        "Xã hội – văn hóa: Nho giáo khủng hoảng, ý thức cá nhân trỗi dậy; sĩ phu Bắc Hà phân hóa; văn học Nôm rực rỡ."
+      ],
+      "videos": [
+        "Khủng hoảng Lê – Trịnh và Tây Sơn | assets/video/nhom3-le-trinh-tay-son.mp4"
       ]
     },
     {
-      id: "p4",
-      name: "Nửa sau thế kỷ XIX",
-      title: "Giai đoạn Văn học Yêu nước Chống Pháp",
-      description: "Thực dân Pháp xâm lược Việt Nam. Văn học chuyển sang nhiệm vụ cổ vũ chiến đấu, thể hiện nỗi đau mất nước và ca ngợi người anh hùng nghĩa quân.",
-      characteristics: [
-        "Thơ văn yêu nước mang đậm tính chiến đấu (Nguyễn Đình Chiểu).",
-        "Thơ trữ tình trào phán phê phán xã hội giao thời (Nguyễn Khuyến, Trần Tế Xương).",
-        "Chuẩn bị cho bước chuyển sang văn học hiện đại đầu thế kỷ XX."
+      "id": "p4",
+      "name": "1802 – 1858",
+      "title": "Nhà Nguyễn trước khi Pháp xâm lược",
+      "description": "Gia Long lên ngôi (1802), đất nước thống nhất từ Bắc vào Nam. Nhà Nguyễn xây dựng chế độ quân chủ chuyên chế, đề cao Nho giáo, khép kín với phương Tây.",
+      "characteristics": [
+        "Chính trị: Gia Long, Minh Mạng, Thiệu Trị, Tự Đức; luật Gia Long (1815); 30 tỉnh và phủ Thừa Thiên.",
+        "Kinh tế: ruộng đất tập trung vào địa chủ, thiên tai đê vỡ; hạn chế buôn bán với nước ngoài.",
+        "Xã hội – văn hóa: khoảng 400 cuộc nổi dậy; khoa cử nghiêm ngặt; bắt đầu tiếp xúc phương Tây."
+      ],
+      "videos": [
+        "Nhà Nguyễn trước khi Pháp xâm lược | assets/video/nhom4-nha-nguyen.mp4"
+      ]
+    },
+    {
+      "id": "p5",
+      "name": "Từ 1858",
+      "title": "Pháp xâm lược Nam Kỳ",
+      "description": "Pháp nổ súng ở Đà Nẵng (1/9/1858), chiếm Gia Định (1859), Hòa ước Nhâm Tuất cắt ba tỉnh miền Đông (1862), năm 1867 chiếm nốt miền Tây Nam Kỳ. Nhân dân Nam Kỳ tự đứng lên kháng chiến.",
+      "characteristics": [
+        "Chính trị: triều đình nhượng bộ; phong trào kháng chiến của Trương Định, Nguyễn Trung Trực.",
+        "Kinh tế: vựa lúa Nam Kỳ trở thành nguồn lợi của thực dân, cảng Sài Gòn mở cho tàu buôn.",
+        "Xã hội – văn hóa: nông dân là lực lượng kháng chiến chính; sĩ phu phân hóa; văn học yêu nước chống Pháp."
+      ],
+      "videos": [
+        "Pháp xâm lược Nam Kỳ | assets/video/nhom5-phap-xam-luoc-nam-ky.mp4"
       ]
     }
   ],
@@ -245,7 +271,7 @@ const MEDIEVAL_DATA = {
       authorId: "cao-ba-quat",
       authorName: "Cao Bá Quát",
       year: "Thế kỷ XIX",
-      periodId: "p3",
+      periodId: "p4",
       genre: "Thơ chữ Hán (thể hành)",
       description: "Bài thơ ghi lại hình ảnh người thiếu phụ phương Tây trên tàu biển, cho thấy cái nhìn mới mẻ, cởi mở của Cao Bá Quát trước con người và văn hóa phương Tây.",
       parallelContent: [],
@@ -258,7 +284,7 @@ const MEDIEVAL_DATA = {
       authorId: "nguyen-dinh-chieu",
       authorName: "Nguyễn Đình Chiểu",
       year: "1861",
-      periodId: "p4",
+      periodId: "p5",
       genre: "Văn tế (chữ Nôm)",
       description: "Bài văn tế khắc họa hình tượng người nông dân nghĩa sĩ hy sinh trong trận tập kích đồn Cần Giuộc, bày tỏ niềm tiếc thương và lòng biết ơn sâu sắc.",
       parallelContent: [],
@@ -271,7 +297,7 @@ const MEDIEVAL_DATA = {
       authorId: "nguyen-du",
       authorName: "Nguyễn Du",
       year: "Đầu Thế kỷ XIX",
-      periodId: "p3",
+      periodId: "p4",
       genre: "Truyện thơ Nôm",
       description: "Đoạn trích miêu tả bi kịch tình yêu tan vỡ và nỗi đau đớn tột cùng của Thúy Kiều khi phải trao mối tình dang dở với Kim Trọng cho Thúy Vân.",
       slides: [
@@ -286,7 +312,7 @@ const MEDIEVAL_DATA = {
       authorId: "nguyen-du",
       authorName: "Nguyễn Du",
       year: "Đầu Thế kỷ XIX",
-      periodId: "p3",
+      periodId: "p4",
       genre: "Thơ chữ Hán",
       description: "Tiếng thở dài xót xa cho thân phận hồng nhan bạc mệnh của nàng Tiểu Thanh, đồng thời là lời tự vấn về nỗi niềm tài hoa bạc mệnh của chính Nguyễn Du.",
       slides: [
@@ -300,7 +326,7 @@ const MEDIEVAL_DATA = {
       authorId: "nguyen-du",
       authorName: "Nguyễn Du",
       year: "Đầu Thế kỷ XIX",
-      periodId: "p3",
+      periodId: "p4",
       genre: "Truyện thơ Nôm",
       description: "Khắc họa hình tượng Từ Hải - người anh hùng mang tầm vóc vũ trụ, với lý tưởng tự do và khát vọng lập công danh.",
       slides: [
@@ -328,7 +354,7 @@ const MEDIEVAL_DATA = {
       authorId: "nguyen-cong-tru",
       authorName: "Nguyễn Công Trứ",
       year: "Thế kỷ XIX",
-      periodId: "p3",
+      periodId: "p4",
       genre: "Hát nói",
       description: "Bản tuyên ngôn về lối sống 'ngất ngưởng', vượt lên trên danh lợi tầm thường, khẳng định cá tính và bản lĩnh của một nhà Nho tài tử.",
       slides: [
