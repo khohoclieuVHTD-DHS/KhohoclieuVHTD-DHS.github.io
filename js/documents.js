@@ -1,11 +1,12 @@
 /**
- * Kho tài liệu & phương pháp dạy học.
- * Dữ liệu ban đầu dưới đây chỉ dùng khi chưa chuyển dữ liệu lên máy chủ; sau đó đọc từ Store (collections "documents", "methods").
+ * Kho tài liệu: tổng kho tệp Word/PPT/PDF, Kiến thức Hán Nôm, Phiếu học tập (lớp 10, 11, 12), Hoạt động thực hành.
+ * Dữ liệu ban đầu dưới đây chỉ dùng khi chưa chuyển dữ liệu lên máy chủ; sau đó đọc từ Store.
+ * (Collection "methods" – phương pháp dạy học kiểu cũ – vẫn được giữ trên máy chủ nhưng không còn hiển thị.)
  */
 
 class DocumentManager {
   constructor() {
-    this.activeTab = 'general'; // 'general' | 'methods'
+    this.activeTab = 'general'; // 'general' | 'knowledge' | 'worksheets' | 'practices'
     this.docFilterType = 'all';
     this.methodSearchQuery = '';
     
@@ -163,31 +164,33 @@ class DocumentManager {
 
   }
 
-  switchTab(tabName) { this.activeTab = tabName; this.renderDocumentsView(); }
+  switchTab(tabName) { this.activeTab = tabName; this.renderDocumentsView(); window.scrollTo(0, 0); }
   filterDocs(type) { this.docFilterType = type; this.renderDocumentsView(); }
-  filterMethods(query) {
-    this.methodSearchQuery = query.toLowerCase();
-    const c = document.getElementById('methods-list');
-    if (c) c.innerHTML = this.renderMethodsList();
-  }
 
   renderDocumentsView() {
     const contentBody = document.getElementById('app-content-body');
     if (!contentBody) return;
-    const general = this.activeTab === 'general';
+    const tabs = [
+      ['general', 'fa-box-archive', 'Tổng kho tài liệu', 'documents', 'Thêm tài liệu', () => this.documents.length],
+      ['knowledge', 'fa-diagram-project', 'Kiến thức Hán Nôm', 'knowledge', 'Thêm mục kiến thức', () => Store.items('knowledge').length],
+      ['worksheets', 'fa-file-pen', 'Phiếu học tập', 'worksheets', 'Thêm phiếu học tập', () => Store.items('worksheets').length],
+      ['practices', 'fa-person-chalkboard', 'Hoạt động thực hành', 'practices', 'Thêm hoạt động', () => Store.items('practices').length]
+    ];
+    if (!tabs.some(t => t[0] === this.activeTab)) this.activeTab = 'general';
+    const cur = tabs.find(t => t[0] === this.activeTab);
+    const body = { general: () => this.renderGeneralDocsSection(), knowledge: () => Knowledge.renderKnowledge(),
+      worksheets: () => Knowledge.renderWorksheets(), practices: () => Knowledge.renderPractices() }[this.activeTab]();
     contentBody.innerHTML = `
-      <div class="animated-fade-in" style="max-width: 1050px; margin: 0 auto;">
-        ${app.pageHeader('fa-folder-open', 'Kho Tài Liệu & Phương Pháp Dạy Học', 'Tài liệu Word, PPT, PDF và các phương pháp dạy học theo Chương trình GDPT 2018.',
-          general ? 'documents' : 'methods', general ? 'Thêm tài liệu' : 'Thêm phương pháp')}
-        <div class="doc-tabs">
-          <button class="btn ${general ? 'btn-primary' : 'btn-outline'}" onclick="docManager.switchTab('general')">
-            <i class="fa-solid fa-box-archive"></i> Tổng kho tài liệu (${this.documents.length})
-          </button>
-          <button class="btn ${!general ? 'btn-primary' : 'btn-outline'}" onclick="docManager.switchTab('methods')">
-            <i class="fa-solid fa-chalkboard-user"></i> Phương pháp dạy học (${this.teachingMethods.length})
-          </button>
+      <div class="animated-fade-in docs-page">
+        ${app.pageHeader('fa-folder-open', 'Kho Tài Liệu', '', cur[3], cur[4])}
+        ${window.isTeacher && Store.fallback && Store.fallback[cur[3]] ? `<div class="ed-note ed-note-warn"><i class="fa-solid fa-triangle-exclamation"></i> Mục này đang hiển thị dữ liệu gốc, chưa lưu trên máy chủ. <a href="#" onclick="event.preventDefault(); app.goto('admin')">Vào Quản trị → Cập nhật nội dung</a> để lưu và chỉnh sửa được.</div>` : ''}
+        <div class="doc-tabs" role="tablist">
+          ${tabs.map(([key, icon, label, , , count]) => `
+          <button class="btn ${this.activeTab === key ? 'btn-primary' : 'btn-outline'}" role="tab" aria-selected="${this.activeTab === key}" onclick="docManager.switchTab('${key}')">
+            <i class="fa-solid ${icon}"></i> ${label} <span class="doc-tab-n">${count()}</span>
+          </button>`).join('')}
         </div>
-        <div id="tab-content-container">${general ? this.renderGeneralDocsSection() : this.renderTeachingMethodsSection()}</div>
+        <div id="tab-content-container">${body}</div>
       </div>`;
   }
 
@@ -210,7 +213,6 @@ class DocumentManager {
 
   renderDocCard(doc) {
     const look = { word: ['fa-file-word', '#E8F1FF', '#0B5ED7'], ppt: ['fa-file-powerpoint', '#FFF0EB', '#D9381E'], pdf: ['fa-file-pdf', '#FFEBEB', '#DC3545'] }[doc.type] || ['fa-file-lines', '#E9ECEF', '#495057'];
-    const method = this.teachingMethods.find(m => m.id === doc.methodId);
     const hasUrl = doc.url && doc.url !== '#';
     return `
       <div class="doc-card animated-fade-in ed-item">
@@ -223,64 +225,12 @@ class DocumentManager {
           </div>
         </div>
         <p style="font-size:0.84rem; color:var(--text-muted); margin-bottom:12px;">${esc(doc.description || 'Không có mô tả.')}</p>
-        ${method ? `<div style="font-size:0.78rem; background:var(--accent-light); border:1px solid var(--accent); padding:4px 8px; border-radius:6px; margin-bottom:12px; color:#7A5C00;">
-            <i class="fa-solid fa-link"></i> Phương pháp: <strong>${esc(method.title)}</strong></div>` : ''}
         <div style="display:flex; gap:8px; margin-top:auto;">
           ${hasUrl ? `<a class="btn btn-outline" style="flex:1; font-size:0.8rem; padding:6px; justify-content:center; text-decoration:none;" href="${esc(doc.url)}" target="_blank" rel="noopener"><i class="fa-solid fa-download"></i> Mở / Tải về</a>`
             : `<span class="btn btn-outline" style="flex:1; font-size:0.8rem; padding:6px; justify-content:center; opacity:.6; cursor:default;">Chưa có đường link</span>`}
         </div>
       </div>`;
   }
-
-  /* ================= PHẦN 2: PHƯƠNG PHÁP DẠY HỌC ================= */
-  renderTeachingMethodsSection() {
-    return `
-      <div class="search-box" style="max-width:360px;">
-        <i class="fa-solid fa-magnifying-glass"></i>
-        <input type="text" id="method-search-input" placeholder="Tìm phương pháp dạy học..." value="${esc(this.methodSearchQuery)}" oninput="docManager.filterMethods(this.value)">
-      </div>
-      <div id="methods-list" style="display:flex; flex-direction:column; gap:20px;">${this.renderMethodsList()}</div>`;
-  }
-
-  renderMethodsList() {
-    const q = this.methodSearchQuery;
-    const list = q ? this.teachingMethods.filter(m => [m.title, m.category, m.description].some(x => (x || '').toLowerCase().includes(q))) : this.teachingMethods;
-    return list.length ? list.map(m => this.renderMethodCard(m)).join('')
-      : '<div style="text-align:center; padding:40px; color:var(--text-muted); background:var(--bg-card); border-radius:12px;">Không tìm thấy phương pháp dạy học phù hợp.</div>';
-  }
-
-  renderMethodCard(method) {
-    const linked = this.documents.filter(d => d.methodId === method.id);
-    const legacy = method.attachedDocs || [];
-    const chip = (name, url) => url && url !== '#'
-      ? `<a class="doc-chip" href="${esc(url)}" target="_blank" rel="noopener"><i class="fa-solid fa-file"></i> ${esc(name)}</a>`
-      : `<span class="doc-chip"><i class="fa-solid fa-file"></i> ${esc(name)}</span>`;
-    const chips = linked.map(d => chip(d.name, d.url)).concat(legacy.map(d => chip(d.name, d.url)));
-    return `
-      <div class="animated-fade-in ed-item method-card">
-        ${Editor.tools('methods', method.id)}
-        ${method.category ? `<span style="font-size:0.78rem; font-weight:700; color:var(--primary); background:var(--primary-light); padding:4px 10px; border-radius:6px;">${esc(method.category)}</span>` : ''}
-        <h3 style="font-family:var(--font-heading); font-size:1.35rem; margin:10px 0 8px 0; color:var(--text-main);">${esc(method.title)}</h3>
-        <p style="color:var(--text-muted); font-size:0.92rem; margin-bottom:16px;">${esc(method.description)}</p>
-        ${(method.steps || []).length ? `<div style="background:var(--bg-parchment); padding:16px; border-radius:10px; margin-bottom:16px;">
-          <strong style="font-size:0.85rem; color:var(--primary);"><i class="fa-solid fa-list-check"></i> Các bước thực hiện:</strong>
-          <ul style="margin-top:8px; padding-left:20px; font-size:0.88rem; color:var(--text-main);">
-            ${method.steps.map(s => `<li style="margin-bottom:4px;">${esc(s)}</li>`).join('')}
-          </ul></div>` : ''}
-        <div style="border-top:1px solid var(--border-color); padding-top:14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
-          <div>
-            <strong style="font-size:0.82rem; color:var(--text-muted);"><i class="fa-solid fa-paperclip"></i> Tài liệu đi kèm (${chips.length}):</strong>
-            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:6px;">${chips.join('') || '<span style="font-size:0.78rem; color:var(--text-muted); font-style:italic;">Chưa gắn tài liệu.</span>'}</div>
-          </div>
-          <button class="btn btn-outline ed-show" style="font-size:0.8rem; padding:6px 12px;" onclick="docManager.attachDoc('${esc(method.id)}')">
-            <i class="fa-solid fa-paperclip"></i> Gắn tài liệu
-          </button>
-        </div>
-      </div>`;
-  }
-
-  // thêm một tài liệu mới vào kho, gắn sẵn với phương pháp này
-  attachDoc(methodId) { Editor.open('documents', null, { methodId, type: 'word' }); }
 }
 
 const docManager = new DocumentManager();

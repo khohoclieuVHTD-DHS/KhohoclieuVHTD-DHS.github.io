@@ -17,9 +17,17 @@ const STORE_DEFS = {
   quizzes:   { label: 'Câu hỏi củng cố',       titleField: 'question' },
   games:     { label: 'Trò chơi học tập',      titleField: 'title' },
   documents: { label: 'Kho tài liệu',          titleField: 'name' },
-  methods:   { label: 'Phương pháp dạy học',   titleField: 'title' },
-  allusions: { label: 'Kho điển tích chung',   titleField: 'term' }
+  methods:   { label: 'Phương pháp dạy học (cũ)', titleField: 'title' },
+  allusions: { label: 'Kho điển tích chung',   titleField: 'term' },
+  knowledge: { label: 'Kiến thức Hán Nôm',     titleField: 'title' },
+  worksheets:{ label: 'Phiếu học tập',         titleField: 'title' },
+  practices: { label: 'Hoạt động thực hành',   titleField: 'title' },
+  lexicon:   { label: 'Hệ thống từ ngữ',       titleField: 'term' }
 };
+// Các mục mới (từ bản cập nhật tháng 12/2026): khi máy chủ chưa có dữ liệu (hoặc Rules chưa cho đọc) thì hiển thị dữ liệu gốc.
+const STORE_SEED_FALLBACK = ['knowledge', 'worksheets', 'practices', 'lexicon'];
+// Bản nội dung hiện tại; nội dung bổ sung (CONTENT_UPDATE) do js/content-extended.js khai báo.
+const STORE_CONTENT_VERSION = (window.CONTENT_UPDATE && CONTENT_UPDATE.version) || 1;
 
 // hồ sơ tác giả cũ có hai kiểu trường khác nhau -> quy về một kiểu
 function normAuthor(a) {
@@ -38,7 +46,12 @@ const Store = {
   ready: false,
   seed: {},
   data: {},
+  raw: {},          // dữ liệu đúng như trên máy chủ (chưa ghép nội dung bổ sung)
+  state: {},        // meta/state
+  denied: {},       // collection bị Rules chặn đọc
+  fallback: {},     // collection đang hiển thị dữ liệu gốc vì máy chủ trống
   listeners: [],
+  updating: false,  // đang ghi bản cập nhật nội dung
   imgCache: {},
   imgWatch: {},
 
@@ -51,6 +64,10 @@ const Store = {
     games:     { get: () => gamesManager.games,      set: a => { gamesManager.games = a; } },
     documents: { get: () => docManager.documents,    set: a => { docManager.documents = a; } },
     methods:   { get: () => docManager.teachingMethods, set: a => { docManager.teachingMethods = a; } },
+    knowledge:  { get: () => window.HN_KNOWLEDGE || [],  set: a => { window.HN_KNOWLEDGE = a; } },
+    worksheets: { get: () => window.HN_WORKSHEETS || [], set: a => { window.HN_WORKSHEETS = a; } },
+    practices:  { get: () => window.HN_PRACTICES || [],  set: a => { window.HN_PRACTICES = a; } },
+    lexicon:    { get: () => window.HN_LEXICON || [],    set: a => { window.HN_LEXICON = a; } },
     allusions: {
       get: () => Object.keys(ALLUSIONS_DB).map(id => Object.assign({ id }, ALLUSIONS_DB[id])),
       set: a => { Object.keys(ALLUSIONS_DB).forEach(k => delete ALLUSIONS_DB[k]); a.forEach(x => { const c = Object.assign({}, x); delete c.id; ALLUSIONS_DB[x.id] = c; }); }
@@ -83,8 +100,9 @@ const Store = {
       Object.keys(STORE_DEFS).forEach(n => {
         let arr = null;
         try { arr = JSON.parse(localStorage.getItem(STORE_LOCAL_PREFIX + n) || 'null'); } catch (e) {}
-        if (Array.isArray(arr)) this.apply(n, arr);
+        if (Array.isArray(arr)) { this.apply(n, arr); if (this.needsContentUpdate()) this.persistLocal(n); }
       });
+      try { localStorage.setItem(STORE_LOCAL_PREFIX + 'contentVersion', String(STORE_CONTENT_VERSION)); } catch (e) {}
       this.ready = true;
       return;
     }
@@ -98,7 +116,11 @@ const Store = {
     });
     db.collection('meta').doc('state').onSnapshot(snap => {
       const was = this.migrated;
-      this.migrated = !!(snap.exists && snap.data().migrated);
+      const before = this.state.contentVersion;
+      this.state = snap.exists ? (snap.data() || {}) : {};
+      this.migrated = !!this.state.migrated;
+      // vừa cập nhật nội dung xong -> áp lại dữ liệu thô để bỏ phần xem trước
+      if (was && before !== this.state.contentVersion) Object.keys(this.raw).forEach(n => this.apply(n, this.raw[n], true));
       if (this.migrated && !was) this.listenAll();
       this.ready = true;
       this.emit('meta');
@@ -110,15 +132,127 @@ const Store = {
     Object.keys(STORE_DEFS).forEach(n => {
       db.collection(n).onSnapshot(snap => {
         const arr = snap.docs.map(d => Object.assign({}, d.data(), { id: d.id }));
+        this.denied[n] = false;
+        // mục mới, máy chủ chưa có dữ liệu -> giữ dữ liệu gốc để trang không trống
+        if (STORE_SEED_FALLBACK.includes(n) && !arr.length && !(this.state.seeded || []).includes(n)) {
+          this.raw[n] = [];
+          this.fallback[n] = true;
+          this.bind[n].set(this.sortItems(n, this.clone(this.seed[n])));
+          this.emit(n);
+          return;
+        }
+        this.fallback[n] = false;
         this.apply(n, arr);
         try { localStorage.setItem(STORE_LOCAL_PREFIX + 'cache_' + n, JSON.stringify(arr)); } catch (e) {}
-      }, err => console.error('Lỗi đọc ' + n, err));
+      }, err => {
+        console.error('Lỗi đọc ' + n, err);
+        if (STORE_SEED_FALLBACK.includes(n)) {
+          this.denied[n] = true; this.fallback[n] = true; this.raw[n] = [];
+          this.bind[n].set(this.sortItems(n, this.clone(this.seed[n])));
+          this.emit(n); this.emit('meta');
+        }
+      });
     });
   },
 
   apply(name, arr, silent) {
-    this.bind[name].set(this.sortItems(name, arr));
+    if (this.mode === 'cloud') this.raw[name] = arr;
+    this.bind[name].set(this.sortItems(name, this.preview(name, arr)));
     if (!silent) this.emit(name);
+  },
+
+  /* ---------- nội dung bổ sung của bản cập nhật (xem trước khi giáo viên bấm "Cập nhật") ---------- */
+  needsContentUpdate() {
+    if (this.mode === 'local') {
+      if (this.ready) return false;
+      let v = 1; try { v = Number(localStorage.getItem(STORE_LOCAL_PREFIX + 'contentVersion')) || 1; } catch (e) {}
+      return v < STORE_CONTENT_VERSION;
+    }
+    return this.mode === 'cloud' && this.migrated && (this.state.contentVersion || 1) < STORE_CONTENT_VERSION;
+  },
+
+  empty(v) { return v == null || v === '' || (Array.isArray(v) && !v.length) || (typeof v === 'string' && !v.trim()); },
+
+  // ghép nội dung gốc mới vào một mục trên máy chủ (chỉ điền ô trống, thêm ảnh mới, sửa lỗi đã liệt kê)
+  mergeSeedItem(name, cur, sd) {
+    const U = window.CONTENT_UPDATE || {};
+    const out = this.clone(cur);
+    let changed = false;
+    ((U.fill || {})[name] || []).forEach(f => {
+      if (this.empty(out[f]) && !this.empty(sd[f])) { out[f] = this.clone(sd[f]); changed = true; }
+    });
+    if (name === 'workTexts' && Array.isArray(sd.images) && sd.images.length) {
+      const have = new Set((out.images || []).map(im => im.src || im.ref));
+      const add = sd.images.filter(im => im.src && !have.has(im.src) && (U.newImages || []).includes(im.src));
+      if (add.length) { out.images = (out.images || []).concat(this.clone(add)); changed = true; }
+    }
+    (U.fixes || []).forEach(fx => {
+      if (fx.coll !== name || fx.id !== cur.id) return;
+      const v = out[fx.field];
+      const hit = fx.match ? (typeof v === 'string' && new RegExp(fx.match).test(v)) : v === fx.from;
+      if (hit) { out[fx.field] = this.clone(fx.to); changed = true; }
+    });
+    return changed ? out : null;
+  },
+
+  preview(name, arr) {
+    if (!this.needsContentUpdate()) return arr;
+    const U = window.CONTENT_UPDATE || {};
+    const seed = this.seed[name] || [];
+    const byId = new Map(seed.map(x => [x.id, x]));
+    let out = arr.map(x => { const sd = byId.get(x.id); const m = sd ? this.mergeSeedItem(name, x, sd) : null; return m || x; });
+    const ids = new Set(arr.map(x => x.id));
+    ((U.add || {})[name] || []).forEach(id => { if (!ids.has(id) && byId.has(id)) out.push(this.clone(byId.get(id))); });
+    return out;
+  },
+
+  // Ghi nội dung bổ sung lên máy chủ (một lần). Không ghi đè những gì giáo viên đã sửa.
+  async applyContentUpdate(log) {
+    const denied = STORE_SEED_FALLBACK.filter(c => this.denied[c]);
+    if (denied.length) throw new Error('Máy chủ chưa cho phép các mục mới (' + denied.map(c => STORE_DEFS[c].label).join(', ') + '). Hãy cập nhật Firestore Rules theo tệp firestore.rules rồi tải lại trang.');
+    this.updating = true;
+    try { await this.applyContentUpdateInner(log); } finally { this.updating = false; }
+  },
+
+  async applyContentUpdateInner(log) {
+    const cw = this.canWrite(); if (!cw.ok) throw new Error(cw.why);
+    const U = window.CONTENT_UPDATE || {};
+    const db = this.db();
+    const seeded = new Set(this.state.seeded || []);
+    let n = 0;
+    // 1) Mục mới: máy chủ trống thì đưa toàn bộ dữ liệu gốc lên
+    for (const c of STORE_SEED_FALLBACK) {
+      if (seeded.has(c)) continue;
+      const snap = await db.collection(c).get();
+      if (!snap.docs.length) {
+        const items = this.clone(this.seed[c]).map((x, i) => { if (typeof x.order !== 'number') x.order = i + 1; return x; });
+        await this.writeCollections({ [c]: items }, log, false);
+        n += items.length;
+      } else log(`${STORE_DEFS[c].label}: máy chủ đã có ${snap.docs.length} mục, giữ nguyên.`);
+      seeded.add(c);
+    }
+    // 2) Thêm các mục mới của bản cập nhật; điền ô trống; thêm ảnh tư liệu; sửa lỗi chính tả đã liệt kê
+    for (const c of Object.keys(STORE_DEFS)) {
+      if (STORE_SEED_FALLBACK.includes(c)) continue;
+      const raw = this.raw[c] || [];
+      const have = new Map(raw.map(x => [x.id, x]));
+      const seed = new Map((this.seed[c] || []).map(x => [x.id, x]));
+      let added = 0, filled = 0;
+      for (const id of ((U.add || {})[c] || [])) {
+        if (have.has(id) || !seed.has(id)) continue;
+        await this.save(c, this.clone(seed.get(id))); added++;
+      }
+      for (const cur of raw) {
+        const sd = seed.get(cur.id); if (!sd) continue;
+        const m = this.mergeSeedItem(c, cur, sd);
+        if (m) { await this.save(c, m); filled++; }
+      }
+      if (added || filled) log(`✓ ${STORE_DEFS[c].label}: thêm ${added} mục, bổ sung ${filled} mục.`);
+      n += added + filled;
+    }
+    const st = Object.assign({}, this.state, { contentVersion: STORE_CONTENT_VERSION, seeded: Array.from(seeded), contentUpdatedAt: new Date().toISOString() });
+    await db.collection('meta').doc('state').set(st);
+    log(`Hoàn tất cập nhật nội dung (${n} thay đổi).`);
   },
 
   onChange(fn) { this.listeners.push(fn); },
@@ -129,6 +263,7 @@ const Store = {
   canWrite() {
     if (!window.isTeacher) return { ok: false, why: 'Chỉ giáo viên mới có quyền chỉnh sửa. Hãy đăng nhập Giáo viên.' };
     if (this.mode === 'cloud' && !this.migrated) return { ok: false, why: 'Dữ liệu chưa được chuyển lên máy chủ. Vào mục "Quản trị" và bấm "Chuyển dữ liệu lên máy chủ" trước khi chỉnh sửa.' };
+    if (!this.updating && this.needsContentUpdate()) return { ok: false, why: 'Web vừa có bản cập nhật nội dung mới. Vào mục "Quản trị" và bấm "Cập nhật nội dung lên máy chủ" trước khi chỉnh sửa (nội dung thầy cô đã sửa được giữ nguyên).' };
     return { ok: true };
   },
 
@@ -293,7 +428,8 @@ const Store = {
       if (d) { await this.db().collection('images').doc(ref).set({ data: d }); nImg++; }
     }
     if (legacyImages.length) log(`✓ Ảnh: ${nImg}/${legacyImages.length}`);
-    await this.db().collection('meta').doc('state').set({ migrated: true, migratedAt: new Date().toISOString(), version: 1 });
+    await this.db().collection('meta').doc('state').set({ migrated: true, migratedAt: new Date().toISOString(), version: 1,
+      contentVersion: STORE_CONTENT_VERSION, seeded: STORE_SEED_FALLBACK.slice() });
     log('Hoàn tất. Từ giờ mọi chỉnh sửa được lưu thẳng lên máy chủ.');
   },
 

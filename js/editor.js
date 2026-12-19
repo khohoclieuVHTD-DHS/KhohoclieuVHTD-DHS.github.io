@@ -22,7 +22,12 @@ const ED_SCHEMAS = {
     { key: 'sgk.tap', label: 'Tập', type: 'number', quarter: true },
     { key: 'sgk.bai', label: 'Bài', type: 'number', quarter: true },
     { key: 'sgk.trang', label: 'Trang', type: 'number', quarter: true },
-    { key: 'sgk.docThem', label: 'Văn bản đọc thêm', type: 'checkbox' }
+    { key: 'sgk.docThem', label: 'Văn bản đọc thêm', type: 'checkbox' },
+    { key: 'extended', label: 'Văn bản đọc mở rộng (ngoài danh mục SGK, không xếp vào Tiến trình lịch sử)', type: 'checkbox' },
+    { key: 'genreGroup', label: 'Nhóm thể loại (để gợi ý "cùng thể loại")', type: 'select', half: true, options: () => [['', '— chưa xếp —']].concat(Object.entries(window.GENRE_GROUPS || {})) },
+    { key: 'form', label: 'Thể thơ / thể văn', type: 'text', half: true },
+    { key: 'themes', label: 'Chủ đề (mỗi dòng một chủ đề, để gợi ý "cùng chủ đề")', type: 'list', rows: 3, hint: 'Ghi giống hệt nhau giữa các tác phẩm, ví dụ: Lòng yêu nước – ý thức độc lập, chủ quyền' },
+    { key: 'writingPrompt', label: 'Đề viết / câu hỏi vận dụng (in trong phiếu học tập)', type: 'textarea', rows: 2 }
   ],
   authors: [
     { key: 'name', label: 'Tên tác giả', type: 'text', required: true, half: true },
@@ -65,7 +70,6 @@ const ED_SCHEMAS = {
     { key: 'type', label: 'Loại tệp', type: 'select', options: [['word', 'Word'], ['ppt', 'PowerPoint'], ['pdf', 'PDF'], ['other', 'Khác']], half: true },
     { key: 'size', label: 'Dung lượng (ghi chú)', type: 'text', half: true },
     { key: 'url', label: 'Đường link tải / xem (Google Drive, OneDrive…)', type: 'text', hint: 'Đặt tệp trên Google Drive, bật "Bất kỳ ai có đường liên kết", rồi dán link vào đây.' },
-    { key: 'methodId', label: 'Gắn với phương pháp dạy học', type: 'select', options: () => [['', '— không —']].concat(docManager.teachingMethods.map(m => [m.id, m.title])) },
     { key: 'uploadDate', label: 'Ngày đăng', type: 'text', half: true, def: () => new Date().toISOString().split('T')[0] },
     { key: 'description', label: 'Mô tả', type: 'textarea', rows: 3 }
   ],
@@ -74,6 +78,52 @@ const ED_SCHEMAS = {
     { key: 'category', label: 'Phân loại', type: 'text' },
     { key: 'description', label: 'Mô tả', type: 'textarea', rows: 3 },
     { key: 'steps', label: 'Các bước thực hiện (mỗi dòng một bước)', type: 'list' }
+  ],
+  knowledge: [
+    { key: 'title', label: 'Tên mục kiến thức', type: 'text', required: true },
+    { key: 'kind', label: 'Kiểu sơ đồ', type: 'select', options: () => Object.entries(KNOWLEDGE_KINDS).map(([k, v]) => [k, v.label]) },
+    { key: 'hub', label: 'Ý trung tâm (chỉ dùng cho "Sơ đồ tỏa nhánh")', type: 'text' },
+    { key: 'intro', label: 'Lời dẫn', type: 'textarea', rows: 3 },
+    { key: 'items', label: 'Nội dung sơ đồ (mỗi dòng một ý)', type: 'list', rows: 12,
+      hint: 'Cách ghi từng dòng theo kiểu sơ đồ — Dòng thời gian: Mốc | Tiêu đề | Nội dung | han/nom/qn/bt · Bảng so sánh: dòng đầu là tên cột, các ô cách nhau bằng | · Thẻ cấu tạo chữ: Cách tạo | Chữ | Cách đọc | Giải thích · Các bước: Số | Tiêu đề | Nội dung · Sơ đồ tỏa nhánh: Nhánh | Nội dung | biểu tượng · Di sản: Năm | Tên | Cấp | Mô tả · Thẻ: biểu tượng | Tiêu đề | Nội dung · Ảnh: Link ảnh | Chú thích | Link nguồn · Tài liệu: Tên | Link' },
+    { key: 'spans', label: 'Thanh thời gian của các hệ chữ (chỉ cho "Dòng thời gian"): han/nom/qn | năm bắt đầu | năm kết thúc | ghi chú', type: 'list', rows: 3 },
+    { key: 'note', label: 'Ghi nhớ / gợi ý', type: 'textarea', rows: 2 },
+    { key: 'sources', label: 'Nguồn tham khảo (mỗi dòng: Tên | đường link)', type: 'list', rows: 4 }
+  ],
+  worksheets: [
+    { key: 'title', label: 'Tên phiếu', type: 'text', required: true },
+    { key: 'lop', label: 'Lớp', type: 'select', half: true, options: [['10', 'Lớp 10'], ['11', 'Lớp 11'], ['12', 'Lớp 12'], ['', 'Chung']], num: true },
+    { key: 'workId', label: 'Gắn với tác phẩm', type: 'select', half: true, options: () => [['', '— không —']].concat(MEDIEVAL_DATA.works.map(w => [w.id, w.title])) },
+    { key: 'mucTieu', label: 'Mục tiêu', type: 'textarea', rows: 2 },
+    { key: 'buoc1', label: 'Bước 1 – Văn bản (mỗi dòng một câu hỏi / nhiệm vụ)', type: 'list', rows: 3 },
+    { key: 'buoc2', label: 'Bước 2 – Chú giải', type: 'list', rows: 3 },
+    { key: 'buoc3', label: 'Bước 3 – Đối chiếu nguyên tác', type: 'list', rows: 3 },
+    { key: 'buoc4', label: 'Bước 4 – Tổng hợp, vận dụng', type: 'list', rows: 3 },
+    { key: 'ghiChu', label: 'Gợi ý cho giáo viên (không in)', type: 'textarea', rows: 2 }
+  ],
+  practices: [
+    { key: 'title', label: 'Tên hoạt động', type: 'text', required: true },
+    { key: 'icon', label: 'Biểu tượng (tên Font Awesome, vd: map-location-dot)', type: 'text', half: true },
+    { key: 'lop', label: 'Lớp (vd: 10 hoặc 11, 12; để "all" nếu mọi lớp)', type: 'text', half: true },
+    { key: 'hinhThuc', label: 'Hình thức', type: 'text', half: true },
+    { key: 'thoiLuong', label: 'Thời lượng', type: 'text', half: true },
+    { key: 'mucTieu', label: 'Mục tiêu', type: 'textarea', rows: 2 },
+    { key: 'chuanBi', label: 'Chuẩn bị (mỗi dòng một ý)', type: 'list', rows: 3 },
+    { key: 'cacBuoc', label: 'Các bước thực hiện (mỗi dòng một bước)', type: 'list', rows: 4 },
+    { key: 'sanPham', label: 'Sản phẩm', type: 'textarea', rows: 2 },
+    { key: 'danhGia', label: 'Tiêu chí đánh giá (mỗi dòng một tiêu chí)', type: 'list', rows: 3 }
+  ],
+  lexicon: [
+    { key: 'term', label: 'Từ ngữ', type: 'text', required: true, half: true },
+    { key: 'han', label: 'Chữ Hán / Nôm', type: 'text', half: true },
+    { key: 'loai', label: 'Loại', type: 'select', half: true, options: () => LEX_TYPES.map(t => [t, t]) },
+    { key: 'tuLoai', label: 'Từ loại (danh từ, động từ, thành ngữ…)', type: 'text', half: true },
+    { key: 'nguonGoc', label: 'Nguồn gốc (để trống sẽ ghi theo loại)', type: 'text' },
+    { key: 'nghia', label: 'Giải thích', type: 'textarea', rows: 3, required: true },
+    { key: 'tich', label: 'Câu chuyện gốc / xuất xứ', type: 'textarea', rows: 3 },
+    { key: 'vidu', label: 'Câu ví dụ (mỗi dòng: Ngữ cảnh | Câu)', type: 'list', rows: 4, hint: 'Ví dụ: Đời sống | Sau mấy năm thua lỗ, năm nay cửa hàng đông khách trở lại, đúng là bĩ cực thái lai.' },
+    { key: 'works', label: 'Có trong tác phẩm', type: 'multiselect', options: () => MEDIEVAL_DATA.works.map(w => [w.id, w.title]) },
+    { key: 'alias', label: 'Cách viết khác để tìm trong văn bản (mỗi dòng một cách)', type: 'list', rows: 2 }
   ],
   allusions: [
     { key: 'term', label: 'Điển tích / điển cố (kèm chữ Hán nếu có)', type: 'text', required: true },
@@ -176,6 +226,11 @@ const Editor = {
     else if (f.type === 'list') input = `<textarea id="${id}" rows="${f.rows || 4}">${edEsc(Array.isArray(v) ? v.join('\n') : (v || ''))}</textarea>`;
     else if (f.type === 'number') input = `<input id="${id}" type="number" value="${v === undefined || v === null || v === '' ? '' : edEsc(f.oneBased ? Number(v) + 1 : v)}">`;
     else if (f.type === 'checkbox') return `<div class="${cls} ed-check"><label><input id="${id}" type="checkbox" ${v ? 'checked' : ''}> ${edEsc(f.label)}</label></div>`;
+    else if (f.type === 'multiselect') {
+      const opts = typeof f.options === 'function' ? f.options() : f.options;
+      const sel = new Set(Array.isArray(v) ? v.map(String) : []);
+      input = `<div id="${id}" class="ed-multi">${opts.map(([val, lb]) => `<label><input type="checkbox" value="${edEsc(val)}" ${sel.has(String(val)) ? 'checked' : ''}> ${edEsc(lb)}</label>`).join('')}</div>`;
+    }
     else if (f.type === 'select') {
       const opts = typeof f.options === 'function' ? f.options() : f.options;
       const sv = v === undefined || v === null ? '' : String(v);
@@ -191,6 +246,7 @@ const Editor = {
       const el = document.getElementById(`ed-f-${i}`);
       let v;
       if (f.type === 'checkbox') v = el.checked;
+      else if (f.type === 'multiselect') v = [...el.querySelectorAll('input:checked')].map(c => c.value);
       else if (f.type === 'list') v = el.value.split('\n').map(s => s.trim()).filter(Boolean);
       else if (f.type === 'number') v = el.value.trim() === '' ? null : Number(el.value) - (f.oneBased ? 1 : 0);
       else if (f.type === 'select' && f.num) v = el.value === '' ? null : Number(el.value);
@@ -205,6 +261,7 @@ const Editor = {
   // chuẩn hoá dữ liệu sau khi đọc biểu mẫu
   finalize(name, o) {
     if (name === 'works') {
+      if (!o.extended) delete o.extended;
       if (!o.sgk || !o.sgk.lop) delete o.sgk;
       else ['tap', 'bai', 'trang'].forEach(k => { if (o.sgk[k] == null) o.sgk[k] = 0; });
       if (!o.authorId) delete o.authorId;

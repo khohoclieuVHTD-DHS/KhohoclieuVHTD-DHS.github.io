@@ -19,13 +19,17 @@ service cloud.firestore {
     }
 
     // Dữ liệu của web: MỖI MỤC LÀ MỘT TÀI LIỆU.
+    // (12/2026: thêm knowledge – Kiến thức Hán Nôm, worksheets – Phiếu học tập,
+    //  practices – Hoạt động thực hành, lexicon – Hệ thống từ ngữ.)
     // Ai cũng đọc được, chỉ giáo viên được ghi; mỗi tài liệu tối đa ~1 MB (giới hạn của Firestore).
     match /{coll}/{docId} {
       allow read: if coll in ['works', 'workTexts', 'images', 'authors', 'periods',
-                              'quizzes', 'games', 'documents', 'methods', 'allusions', 'meta'];
+                              'quizzes', 'games', 'documents', 'methods', 'allusions', 'meta',
+                              'knowledge', 'worksheets', 'practices', 'lexicon'];
       allow write: if isTeacher()
                    && coll in ['works', 'workTexts', 'images', 'authors', 'periods',
-                               'quizzes', 'games', 'documents', 'methods', 'allusions', 'meta'];
+                               'quizzes', 'games', 'documents', 'methods', 'allusions', 'meta',
+                               'knowledge', 'worksheets', 'practices', 'lexicon'];
     }
 
     // Kho dữ liệu kiểu cũ (một tài liệu chứa cả danh sách) — chỉ còn để đọc khi chuyển dữ liệu.

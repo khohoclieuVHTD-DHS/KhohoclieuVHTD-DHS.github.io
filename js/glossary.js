@@ -144,7 +144,8 @@ const Gloss = {
           if (i + e.toks.length > words.length) continue;
           let ok = true;
           for (let j = 1; j < e.toks.length; j++) if (words[i + j].n !== e.toks[j]) { ok = false; break; }
-          if (ok && e.caseSensitive && words[i].w !== e.term) ok = false;
+          // tên riêng một âm tiết: phải đúng chữ hoa, và không tính chữ đầu dòng (viết hoa vì đầu câu, vd "Bằng nay…")
+          if (ok && e.caseSensitive && (words[i].w !== e.term || i === 0)) ok = false;
           if (ok) { hit = e; break; }
         }
       }

@@ -129,7 +129,7 @@ class WorkDetail {
     this.gl = [];
     this.glMap = new Map();
     this.glEntries = this.glossOn() ? Gloss.entriesFor(t) : [];
-    this.glExtra = this.glossOn() ? Gloss.fromAllusionsDb() : [];
+    this.glExtra = this.glossOn() ? Gloss.fromAllusionsDb().concat(window.Lexicon && this.currentWorkId ? Lexicon.glossFor(this.currentWorkId) : []) : [];
   }
   regGloss(e) {
     if (this.glMap.has(e)) return this.glMap.get(e);
@@ -343,8 +343,57 @@ class WorkDetail {
       ${WorkDetail.block('Giải thích từ ngữ', t.giaiThich, false)}
       ${this.renderGlossList()}
       ${WorkDetail.block('Chú thích', t.chuThich, false, 'wd-notes', l => escHtml(l.replace(/\[(Điển tích|Điển cố|Chú giải|Từ khó|Từ cổ)\]\s*/gi, '')))}
-      ${(t.nguon || '').trim() ? `<p class="wd-source"><i class="fa-solid fa-book"></i> Nguồn: ${escHtml(t.nguon)}</p>` : ''}`;
+      ${(t.nguon || '').trim() ? `<p class="wd-source"><i class="fa-solid fa-book"></i> Nguồn: ${escHtml(t.nguon)}</p>` : ''}
+      ${this.renderRelated()}`;
     return main + extra;
+  }
+
+  /* ================= VĂN BẢN LIÊN QUAN (cùng tác giả / cùng thể loại / cùng chủ đề) ================= */
+  relatedGroups(work) {
+    const all = (MEDIEVAL_DATA.works || []).filter(w => w.id !== work.id);
+    const sgkKey = w => w.sgk ? (w.sgk.lop * 1e6 + (w.sgk.docThem ? 5e5 : 0) + (w.sgk.tap || 0) * 1e4 + (w.sgk.trang || 0)) : 9e9 + (w.order || 0);
+    const sort = arr => arr.slice().sort((a, b) => sgkKey(a) - sgkKey(b));
+    const themes = work.themes || [];
+    const gg = window.GENRE_GROUPS || {};
+    return [
+      { key: 'author', icon: 'fa-user-pen', title: 'Cùng tác giả', sub: work.authorName || '',
+        list: work.authorId ? sort(all.filter(w => w.authorId === work.authorId)) : [] },
+      { key: 'genre', icon: 'fa-shapes', title: 'Cùng thể loại', sub: gg[work.genreGroup] || work.genre || '',
+        list: work.genreGroup ? sort(all.filter(w => w.genreGroup === work.genreGroup)) : [] },
+      { key: 'theme', icon: 'fa-tags', title: 'Cùng chủ đề', sub: themes.join(' · '),
+        list: themes.length ? sort(all.filter(w => (w.themes || []).some(t => themes.includes(t)))) : [], themes }
+    ];
+  }
+
+  renderRelated() {
+    const work = (MEDIEVAL_DATA.works || []).find(w => w.id === this.currentWorkId);
+    if (!work || this.editMode) return '';
+    const groups = this.relatedGroups(work).filter(g => g.list.length);
+    const lex = window.Lexicon ? Lexicon.forWork(work.id) : [];
+    if (!groups.length && !lex.length) return '';
+    const chip = (w, g) => {
+      const tag = w.extended ? '<span class="wd-rel-ext">Đọc mở rộng</span>' : (w.sgk ? `<span class="wd-rel-sgk">Lớp ${escHtml(w.sgk.lop)}</span>` : '');
+      const shared = g.themes ? (w.themes || []).filter(t => g.themes.includes(t)) : [];
+      return `<li><button onclick="workDetail.open('${escHtml(w.id)}')"><b>${escHtml(w.title)}</b>${tag}
+        <small>${escHtml(w.authorName || '')}${w.genre ? ' · ' + escHtml(w.genre) : ''}</small>${shared.length ? `<small class="wd-rel-th"><i class="fa-solid fa-tag"></i> ${escHtml(shared.join(' · '))}</small>` : ''}</button></li>`;
+    };
+    return `
+      <section class="wd-related" id="wd-related">
+        <h3><i class="fa-solid fa-diagram-project"></i> Văn bản liên quan</h3>
+        <p class="wd-muted">Mở rộng đọc hiểu: bấm vào một văn bản để xem đầy đủ nguyên tác, phiên âm, dịch nghĩa, chú thích và ảnh tư liệu.</p>
+        <div class="wd-rel-grid">${groups.map(g => `
+          <div class="wd-rel-col"><h4><i class="fa-solid ${g.icon}"></i> ${g.title} <span>${g.list.length}</span></h4>
+            ${g.sub ? `<p class="wd-rel-sub">${escHtml(g.sub)}</p>` : ''}
+            <ul>${g.list.map(w => chip(w, g)).join('')}</ul></div>`).join('')}</div>
+        ${lex.length ? `<div class="wd-rel-lex"><h4><i class="fa-solid fa-spell-check"></i> Mở rộng vốn từ: ${lex.length} từ ngữ của bài trong Hệ thống từ ngữ</h4>
+          <div class="wd-lex-chips">${lex.slice(0, 40).map(x => `<button onclick="Lexicon.openEntry('${escHtml(x.id)}')">${escHtml(x.term)}</button>`).join('')}</div>
+          <button class="btn btn-outline btn-sm" onclick="Lexicon.openForWork('${escHtml(work.id)}')"><i class="fa-solid fa-arrow-right"></i> Xem giải thích và câu ví dụ</button></div>` : ''}
+      </section>`;
+  }
+
+  scrollToRelated() {
+    const el = document.getElementById('wd-related');
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
   renderImagesPane() {
@@ -362,7 +411,7 @@ class WorkDetail {
       const src = this.imageSrc(im);
       const media = src
         ? (this.editMode ? `<img src="${escHtml(src)}" alt="${escHtml(im.caption)}">`
-                         : `<a href="${escHtml(src)}" target="_blank" rel="noopener"><img src="${escHtml(src)}" alt="${escHtml(im.caption)}" loading="lazy"></a>`)
+                         : `<a href="${escHtml(src)}" target="_blank" rel="noopener"><img src="${escHtml(src)}" alt="${escHtml(im.caption)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('figure').classList.add('wd-img-err')"></a>`)
         : `<div class="wd-img-loading">Đang tải ảnh…</div>`;
       const cap = this.editMode
         ? `<input class="wd-cap-in" value="${escHtml(im.caption)}" placeholder="Chú thích ảnh" onchange="workDetail.setCaption(${i}, this.value)">`
@@ -374,15 +423,15 @@ class WorkDetail {
       return `<figure class="wd-fig">${media}${cap}${ctrl}</figure>`;
     }).join('');
     return `
-      <div class="wd-pane-head"><span>Bản khắc in mộc bản</span>${tools}</div>
+      <div class="wd-pane-head"><span>Bản khắc mộc bản · Ảnh tư liệu</span>${tools}</div>
       <div class="wd-img-list" style="--wd-zoom:${this.zoom}%">
-        ${list || `<div class="wd-img-empty"><i class="fa-regular fa-image"></i><p>Chưa có ảnh bản khắc mộc bản.</p></div>`}
+        ${list || `<div class="wd-img-empty"><i class="fa-regular fa-image"></i><p>Chưa có ảnh bản khắc mộc bản hoặc ảnh tư liệu.</p></div>`}
       </div>`;
   }
 
   renderHeader(work) {
     const s = work.sgk;
-    const sgkText = s ? `Lớp ${s.lop} · Tập ${s.tap} · Bài ${s.bai} · tr. ${s.trang}${s.docThem ? ' · Đọc thêm' : ''}` : 'Ngoài danh mục SGK';
+    const sgkText = s ? `Lớp ${s.lop} · Tập ${s.tap} · Bài ${s.bai} · tr. ${s.trang}${s.docThem ? ' · Đọc thêm' : ''}` : (work.extended ? 'Văn bản đọc mở rộng' : 'Ngoài danh mục SGK');
     const actions = this.editMode ? `
         <span class="wd-dirty">${this.dirty ? '● Chưa lưu' : ''}</span>
         <button class="btn btn-outline" onclick="workDetail.undo()" ${this.undoStack.length ? '' : 'disabled'}><i class="fa-solid fa-rotate-left"></i> Hoàn tác</button>
@@ -392,6 +441,7 @@ class WorkDetail {
         <button class="btn btn-primary" onclick="workDetail.saveEdit()"><i class="fa-solid fa-floppy-disk"></i> Lưu thay đổi</button>`
       : `
         <button class="btn btn-outline teacher-only" onclick="workDetail.startEdit()"><i class="fa-solid fa-pen"></i> Chỉnh sửa</button>
+        <button class="btn btn-outline" onclick="workDetail.scrollToRelated()"><i class="fa-solid fa-diagram-project"></i> Văn bản liên quan</button>
         <button class="btn btn-outline" onclick="printWorksheet('${escHtml(work.id)}')"><i class="fa-solid fa-print"></i> In phiếu học tập</button>
         <button class="btn btn-primary" onclick="workDetail.close()" aria-label="Đóng"><i class="fa-solid fa-xmark"></i> Đóng</button>`;
     return `
@@ -898,7 +948,8 @@ class WorkDetail {
     tip.innerHTML = `
       <div class="g-tip-head"><b>${escHtml(e.term)}</b><span class="g-badge ${cls}">${escHtml(e.type)}</span></div>
       <div class="g-tip-body">${escHtml(e.meaning || 'Chưa có lời giải.')}</div>
-      <div class="g-tip-src">${escHtml(e.src || '')}</div>
+      ${(() => { const src = String(e.src || '').split(' · ').filter(x => x && x.trim() !== 'Chú thích SGK' && x.trim() !== 'Hệ thống từ ngữ').join(' · '); return src ? `<div class="g-tip-src">${escHtml(src)}</div>` : ''; })()}
+      ${this.tipLexicon(e)}
       ${rel.length ? `<div class="g-tip-rel"><b>Có <span class="g-count">${rel.length}</span> bài cùng chú thích:</b>
         <ul>${rel.map(w => `<li><a href="#" onclick="event.preventDefault(); workDetail.open('${escHtml(w.id)}')">${escHtml(w.title)}</a> <span class="wd-muted">(${escHtml(w.authorName)})</span></li>`).join('')}</ul></div>` : ''}`;
     tip.hidden = false;
@@ -914,6 +965,20 @@ class WorkDetail {
     document.querySelectorAll('#wd-text-pane .g-on').forEach(x => x.classList.remove('g-on'));
     document.querySelectorAll(`#wd-text-pane [data-g="${el.dataset.g}"]`).forEach(x => x.classList.add('g-on'));
   }
+  // câu ví dụ (ngữ cảnh khác ngoài tác phẩm) lấy từ Hệ thống từ ngữ
+  tipLexicon(e) {
+    if (!window.Lexicon) return '';
+    let x = null;
+    try { x = e.lexId ? Lexicon.build().find(y => y.id === e.lexId) : Lexicon.entryForKey(e.key); } catch (err) { return ''; }
+    if (!x) return '';
+    const ex = (x.vidu || []).map(l => { const i = l.indexOf('|'); return i > 0 ? [l.slice(0, i).trim(), l.slice(i + 1).trim()] : ['Ví dụ', l.trim()]; });
+    const pick = ex.filter(p => p[0] !== 'Văn chương').slice(0, 2);
+    const show = pick.length ? pick : ex.slice(0, 1);
+    return `${x.tich ? `<div class="g-tip-story">${escHtml(x.tich.length > 220 ? x.tich.slice(0, 217) + '…' : x.tich)}</div>` : ''}
+      ${show.length ? `<div class="g-tip-ex"><b>Đặt câu:</b><ul>${show.map(p => `<li><span>${escHtml(p[0])}</span> ${escHtml(p[1])}</li>`).join('')}</ul></div>` : ''}
+      <a class="g-tip-more" href="#" onclick="event.preventDefault(); Lexicon.openEntry('${escHtml(x.id)}')"><i class="fa-solid fa-spell-check"></i> Xem trong Hệ thống từ ngữ</a>`;
+  }
+
   hideTip(delay = 250) {
     clearTimeout(this.tipTimer);
     this.tipTimer = setTimeout(() => {
