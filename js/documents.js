@@ -1,12 +1,12 @@
 /**
- * Kho tài liệu: tổng kho tệp Word/PPT/PDF, Kiến thức Hán Nôm, Phiếu học tập (lớp 10, 11, 12), Hoạt động thực hành.
+ * Kho tài liệu: tổng kho tệp Word/PPT/PDF, Kho sách giáo khoa, Kiến thức Hán Nôm, Phiếu học tập (lớp 10, 11, 12), Hoạt động thực hành.
  * Dữ liệu ban đầu dưới đây chỉ dùng khi chưa chuyển dữ liệu lên máy chủ; sau đó đọc từ Store.
  * (Collection "methods" – phương pháp dạy học kiểu cũ – vẫn được giữ trên máy chủ nhưng không còn hiển thị.)
  */
 
 class DocumentManager {
   constructor() {
-    this.activeTab = 'general'; // 'general' | 'knowledge' | 'worksheets' | 'practices'
+    this.activeTab = 'general'; // 'general' | 'textbooks' | 'knowledge' | 'worksheets' | 'practices'
     this.docFilterType = 'all';
     this.methodSearchQuery = '';
     
@@ -172,13 +172,14 @@ class DocumentManager {
     if (!contentBody) return;
     const tabs = [
       ['general', 'fa-box-archive', 'Tổng kho tài liệu', 'documents', 'Thêm tài liệu', () => this.documents.length],
+      ['textbooks', 'fa-book', 'Kho sách giáo khoa', 'textbooks', 'Thêm sách', () => Store.items('textbooks').length],
       ['knowledge', 'fa-diagram-project', 'Kiến thức Hán Nôm', 'knowledge', 'Thêm mục kiến thức', () => Store.items('knowledge').length],
       ['worksheets', 'fa-file-pen', 'Phiếu học tập', 'worksheets', 'Thêm phiếu học tập', () => Store.items('worksheets').length],
       ['practices', 'fa-person-chalkboard', 'Hoạt động thực hành', 'practices', 'Thêm hoạt động', () => Store.items('practices').length]
     ];
     if (!tabs.some(t => t[0] === this.activeTab)) this.activeTab = 'general';
     const cur = tabs.find(t => t[0] === this.activeTab);
-    const body = { general: () => this.renderGeneralDocsSection(), knowledge: () => Knowledge.renderKnowledge(),
+    const body = { general: () => this.renderGeneralDocsSection(), textbooks: () => Knowledge.renderTextbooks(), knowledge: () => Knowledge.renderKnowledge(),
       worksheets: () => Knowledge.renderWorksheets(), practices: () => Knowledge.renderPractices() }[this.activeTab]();
     contentBody.innerHTML = `
       <div class="animated-fade-in docs-page">

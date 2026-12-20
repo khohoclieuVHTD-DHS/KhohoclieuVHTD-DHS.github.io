@@ -296,6 +296,99 @@ const Knowledge = {
     win.document.close();
   },
 
+  /* ======================= KHO SÁCH GIÁO KHOA ======================= */
+  tbGrade: 'all',
+  tbFocus: null,
+  setTbGrade(g) { this.tbGrade = g; this.tbFocus = null; docManager.renderDocumentsView(); },
+
+  // các văn bản của kho học liệu nằm trong một cuốn SGK (theo lớp, tập), nhóm theo bài
+  tbWorks(b) {
+    if (!b.chinh || !b.lop || !b.tap) return [];
+    return (MEDIEVAL_DATA.works || []).filter(w => w.sgk && Number(w.sgk.lop) === Number(b.lop) && Number(w.sgk.tap) === Number(b.tap))
+      .sort((x, y) => (x.sgk.bai - y.sgk.bai) || (x.sgk.trang - y.sgk.trang));
+  },
+
+  renderTextbooks() {
+    const all = Store.items('textbooks');
+    const byGrade = g => all.filter(b => String(b.lop) === g);
+    const pill = (g, label) => `<button class="pill-btn ${this.tbGrade === g ? 'active' : ''}" onclick="Knowledge.setTbGrade('${g}')">${label}</button>`;
+    const grades = this.tbGrade === 'all' ? ['10', '11', '12'] : (['10', '11', '12'].includes(this.tbGrade) ? [this.tbGrade] : []);
+    const nWorks = all.reduce((n, b) => n + this.tbWorks(b).length, 0);
+    const main = all.find(b => b.chinh);
+    const groups = grades.map(g => {
+      const list = byGrade(g);
+      if (!list.length) return '';
+      return `<h3 class="ws-group"><i class="fa-solid fa-layer-group"></i> Lớp ${g} <span>${list.length} cuốn</span></h3>
+        <div class="tb-grid">${list.map(b => this.tbCard(b)).join('')}</div>`;
+    }).join('');
+    const others = all.filter(b => !['10', '11', '12'].includes(String(b.lop)));
+    return `
+      <div class="tb-intro">
+        <div><h3><i class="fa-solid fa-book"></i> Sách giáo khoa Ngữ văn THPT (Chương trình GDPT 2018)</h3>
+          <p>Kho học liệu bám theo bộ <b>${this.e(main ? main.boSach : 'Kết nối tri thức với cuộc sống')}</b>${main && main.nxb ? ` (NXB ${this.e(main.nxb)})` : ''}: số bài, số trang ghi ở mỗi tác phẩm là của bộ sách này (${nWorks} văn bản đã gắn vào sách). Bấm <b>Đọc sách điện tử</b> để mở nền tảng chính thức của nhà xuất bản; bấm tên văn bản để mở trong kho học liệu.</p></div>
+        <p class="tb-copy"><i class="fa-solid fa-circle-info"></i> Sách giáo khoa có bản quyền. Web chỉ dẫn link tới nơi đọc chính thức (thường phải đăng ký tài khoản miễn phí), không lưu bản sao sách.</p>
+      </div>
+      <div class="period-pills" style="margin-bottom:6px;">${pill('all', `Tất cả (${all.length})`)}${pill('10', 'Lớp 10')}${pill('11', 'Lớp 11')}${pill('12', 'Lớp 12')}${others.length ? pill('khac', 'Bộ sách khác') : ''}</div>
+      ${groups}
+      ${(this.tbGrade === 'all' || this.tbGrade === 'khac') && others.length ? `<h3 class="ws-group"><i class="fa-solid fa-book-bookmark"></i> Các bộ sách khác (đối chiếu) <span>${others.length}</span></h3>
+        <div class="tb-grid">${others.map(b => this.tbCard(b)).join('')}</div>` : ''}
+      ${!groups && !((this.tbGrade === 'all' || this.tbGrade === 'khac') && others.length) ? '<div class="kn-empty">Chưa có sách trong mục này.</div>' : ''}`;
+  },
+
+  tbCard(b) {
+    const works = this.tbWorks(b);
+    const titles = {};
+    (b.baiHoc || []).forEach(l => { const [n, t] = this.split(l); const m = String(n).match(/\d+/); if (m) titles[m[0]] = t; });
+    const byBai = {};
+    works.forEach(w => { (byBai[w.sgk.bai] = byBai[w.sgk.bai] || []).push(w); });
+    const kind = { sgk: 'Sách giáo khoa', chuyende: 'Chuyên đề học tập', bosach: 'Bộ sách' }[b.loai] || 'Sách';
+    const tapLabel = b.loai === 'chuyende' ? 'CHUYÊN ĐỀ' : (b.tap ? (Number(b.tap) === 1 ? 'TẬP MỘT' : 'TẬP HAI') : '');
+    const cover = this.safeUrl(b.bia)
+      ? `<img class="tb-cover-img" src="${this.e(this.safeUrl(b.bia))}" alt="${this.e(b.title)}" loading="lazy" referrerpolicy="no-referrer">`
+      : `<div class="tb-cover tb-g${this.e(b.lop || 0)}${b.loai === 'chuyende' ? ' tb-cd' : ''}${b.loai === 'bosach' ? ' tb-bo' : ''}" aria-hidden="true">
+          <span class="tb-c-sub">${this.e(b.boSach || '')}</span>
+          <span class="tb-c-title">NGỮ VĂN</span>
+          <span class="tb-c-grade">${b.lop ? this.e(b.lop) : '10 · 11 · 12'}</span>
+          <span class="tb-c-tap">${this.e(tapLabel)}</span></div>`;
+    const links = [];
+    const u = this.safeUrl(b.docOnline);
+    if (u) links.push(`<a class="btn btn-primary btn-sm" href="${this.e(u)}" target="_blank" rel="noopener" title="${this.e(b.docOnlineTen || '')}"><i class="fa-solid fa-book-open-reader"></i> Đọc sách điện tử</a>`);
+    (b.lienKet || []).forEach(l => { const [name, url] = this.split(l); const v = this.safeUrl(url); if (v) links.push(`<a class="btn btn-outline btn-sm" href="${this.e(v)}" target="_blank" rel="noopener"><i class="fa-solid fa-link"></i> ${this.e(name || 'Liên kết')}</a>`); });
+    const meta = [b.nxb ? 'NXB ' + b.nxb : '', b.nam].filter(Boolean).map(x => this.e(x)).join(' · ');
+    return `
+      <article class="tb-card ed-item animated-fade-in${this.tbFocus === b.id ? ' tb-focus' : ''}" id="tb-${this.e(b.id)}">
+        ${Editor.tools('textbooks', b.id)}
+        <div class="tb-top">
+          ${cover}
+          <div class="tb-info">
+            <span class="tb-kind">${kind}${b.loai === 'bosach' ? ' (đối chiếu)' : ''}</span>
+            <h4>${this.e(b.title)}</h4>
+            ${b.boSach && b.loai !== 'bosach' ? `<p class="tb-series">Bộ ${this.e(b.boSach)}</p>` : ''}
+            ${b.tacGia ? `<p class="tb-meta"><i class="fa-solid fa-user-pen"></i> ${this.e(b.tacGia)}</p>` : ''}
+            ${meta ? `<p class="tb-meta"><i class="fa-solid fa-building-columns"></i> ${meta}</p>` : ''}
+            ${b.docOnlineTen && u ? `<p class="tb-meta"><i class="fa-solid fa-globe"></i> Đọc tại: ${this.e(b.docOnlineTen)}</p>` : ''}
+          </div>
+        </div>
+        ${b.ghiChu ? `<p class="tb-note">${this.e(b.ghiChu)}</p>` : ''}
+        ${works.length ? `<div class="tb-works"><b><i class="fa-solid fa-scroll"></i> Văn bản trong kho học liệu (${works.length})</b>
+          ${Object.keys(byBai).sort((x, y) => x - y).map(n => `
+            <div class="tb-bai"><span class="tb-bai-n">Bài ${this.e(n)}${titles[n] ? `. ${this.e(titles[n])}` : ''}</span>
+              <ul>${byBai[n].map(w => `<li><button onclick="workDetail.open('${this.e(w.id)}')"><span class="tb-page">tr. ${this.e(w.sgk.trang)}</span> ${this.e(w.title)}${w.sgk.docThem ? ' <small>(đọc thêm)</small>' : ''}</button></li>`).join('')}</ul></div>`).join('')}
+        </div>` : (b.chinh && b.loai === 'sgk' ? '<p class="tb-none">Kho học liệu hiện chưa có văn bản Hán Nôm nào thuộc cuốn này.</p>' : '')}
+        ${links.length ? `<div class="ws-actions">${links.join('')}</div>` : ''}
+      </article>`;
+  },
+
+  // mở Kho SGK đúng cuốn chứa tác phẩm (gọi từ trang tác phẩm)
+  openTextbook(lop, tap) {
+    const b = Store.items('textbooks').find(x => x.chinh && Number(x.lop) === Number(lop) && Number(x.tap) === Number(tap));
+    if (window.workDetail && workDetail.currentWorkId) workDetail.close();
+    this.tbGrade = String(lop); this.tbFocus = b ? b.id : null;
+    docManager.activeTab = 'textbooks';
+    app.goto('documents');
+    setTimeout(() => { const el = b && document.getElementById('tb-' + b.id); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 60);
+  },
+
   /* ======================= HOẠT ĐỘNG THỰC HÀNH ======================= */
   renderPractices() {
     const list = Store.items('practices');

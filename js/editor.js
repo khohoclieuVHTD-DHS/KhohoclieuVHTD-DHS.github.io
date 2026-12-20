@@ -125,6 +125,36 @@ const ED_SCHEMAS = {
     { key: 'works', label: 'Có trong tác phẩm', type: 'multiselect', options: () => MEDIEVAL_DATA.works.map(w => [w.id, w.title]) },
     { key: 'alias', label: 'Cách viết khác để tìm trong văn bản (mỗi dòng một cách)', type: 'list', rows: 2 }
   ],
+  textbooks: [
+    { key: 'title', label: 'Tên sách (vd: Ngữ văn 10, tập một)', type: 'text', required: true },
+    { key: 'loai', label: 'Loại', type: 'select', half: true, options: [['sgk', 'Sách giáo khoa'], ['chuyende', 'Chuyên đề học tập'], ['bosach', 'Bộ sách (tham khảo)']] },
+    { key: 'lop', label: 'Lớp', type: 'select', half: true, num: true, options: [['10', 'Lớp 10'], ['11', 'Lớp 11'], ['12', 'Lớp 12'], ['', 'Nhiều lớp']] },
+    { key: 'tap', label: 'Tập (1, 2; để trống nếu không chia tập)', type: 'number', half: true },
+    { key: 'nam', label: 'Năm xuất bản', type: 'text', half: true },
+    { key: 'boSach', label: 'Bộ sách', type: 'text', half: true },
+    { key: 'nxb', label: 'Nhà xuất bản (không ghi chữ NXB)', type: 'text', half: true },
+    { key: 'tacGia', label: 'Tổng chủ biên / chủ biên', type: 'text' },
+    { key: 'chinh', label: 'Bộ sách của kho học liệu (tự liệt kê các văn bản có trong cuốn này theo lớp và tập)', type: 'checkbox' },
+    { key: 'baiHoc', label: 'Tên các bài học (mỗi dòng: Bài n | Tên bài)', type: 'list', rows: 3 },
+    { key: 'docOnline', label: 'Đường link đọc sách điện tử chính thức', type: 'text' },
+    { key: 'docOnlineTen', label: 'Tên nơi đọc (vd: Hành trang số)', type: 'text' },
+    { key: 'lienKet', label: 'Liên kết khác (mỗi dòng: Tên | đường link), vd. tài liệu tập huấn của NXB', type: 'list', rows: 2 },
+    { key: 'bia', label: 'Ảnh bìa (đường link; để trống sẽ dùng bìa vẽ sẵn)', type: 'text' },
+    { key: 'ghiChu', label: 'Ghi chú', type: 'textarea', rows: 2 }
+  ],
+  relatedWorks: [
+    { key: 'title', label: 'Tên tác phẩm', type: 'text', required: true },
+    { key: 'han', label: 'Nhan đề chữ Hán (nếu có)', type: 'text', half: true },
+    { key: 'thoiGian', label: 'Thời gian sáng tác', type: 'text', half: true },
+    { key: 'tacGia', label: 'Tác giả (cách ghi hiển thị)', type: 'text' },
+    { key: 'authorIds', label: 'Là tác giả trong thư viện (để hiện ở cột "Cùng tác giả")', type: 'multiselect', options: () => MEDIEVAL_DATA.authors.map(a => [a.id, a.name]) },
+    { key: 'genreGroup', label: 'Nhóm thể loại (để hiện ở cột "Cùng thể loại")', type: 'select', half: true, options: () => [['', '(khác)']].concat(Object.entries(window.GENRE_GROUPS || {})) },
+    { key: 'theLoai', label: 'Thể loại cụ thể', type: 'text', half: true },
+    { key: 'themes', label: 'Chủ đề (để hiện ở cột "Cùng chủ đề")', type: 'multiselect', options: () => Array.from(new Set(MEDIEVAL_DATA.works.flatMap(w => w.themes || []))).sort((a, b) => a.localeCompare(b, 'vi')).map(t => [t, t]) },
+    { key: 'tomTat', label: 'Nội dung chính', type: 'textarea', rows: 4, required: true },
+    { key: 'giaTri', label: 'Giá trị / gợi ý đọc kết nối', type: 'textarea', rows: 3 },
+    { key: 'lienKet', label: 'Đường link đọc văn bản (để trống sẽ tìm trên Wikisource)', type: 'text' }
+  ],
   allusions: [
     { key: 'term', label: 'Điển tích / điển cố (kèm chữ Hán nếu có)', type: 'text', required: true },
     { key: 'source', label: 'Xuất xứ', type: 'text' },

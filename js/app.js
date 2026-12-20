@@ -23,7 +23,7 @@ class MedievalApp {
 
   // dữ liệu đổi (do mình hoặc giáo viên khác sửa) -> vẽ lại trang đang xem, giữ vị trí cuộn
   onStoreChange(name) {
-    const map = { library: ['works', 'periods', 'meta'], documents: ['documents', 'knowledge', 'worksheets', 'practices', 'works', 'workTexts', 'meta'], games: ['games', 'meta'],
+    const map = { library: ['works', 'periods', 'meta'], documents: ['documents', 'textbooks', 'knowledge', 'worksheets', 'practices', 'works', 'workTexts', 'meta'], games: ['games', 'meta'],
       lexicon: ['lexicon', 'works', 'workTexts', 'allusions', 'meta'],
       authors: ['authors', 'works', 'meta'], periods: ['periods', 'meta'], quizzes: ['quizzes', 'works', 'meta'], admin: Object.keys(STORE_DEFS).concat('meta') };
     if (!(map[this.currentView] || []).includes(name)) return;
@@ -435,14 +435,17 @@ class MedievalApp {
       Hãy mở <b>Firebase Console → Firestore Database → Rules</b>, dán toàn bộ nội dung tệp <code>firestore.rules</code> mới (đã có trong mã nguồn) rồi bấm <b>Publish</b>; sau đó tải lại trang này.</div>` : '';
     if (!Store.needsContentUpdate()) return denied.length ? `<div class="ad-section ad-alert"><h3>Quyền truy cập máy chủ</h3>${rulesNote}</div>` : '';
     const add = U.add || {};
-    const li = [
-      `${(add.works || []).length} văn bản đọc mở rộng (đủ nguyên tác, phiên âm, dịch nghĩa, chú thích) và mục "Văn bản liên quan" cho mọi tác phẩm`,
+    const fresh = (Store.state.contentVersion || 1) < (U.dataVersion || U.version || 1);
+    const li = fresh ? [
+      `${(add.works || []).length} văn bản đọc mở rộng (đủ nguyên tác, phiên âm, dịch nghĩa, chú thích) và mục "Tác phẩm liên quan" cho mọi tác phẩm`,
       `${(add.authors || []).length} hồ sơ tác giả mới; bổ sung tiểu sử, quê quán, phong cách cho các tác giả còn thiếu`,
       `${(add.quizzes || []).length} câu hỏi củng cố mới; chủ đề, nhóm thể loại, đề viết cho các tác phẩm`,
       `Diễn nghĩa cho các văn bản Nôm (Cảnh ngày hè, Ngôn chí 3, Trao duyên, Chí khí anh hùng) và ảnh tư liệu mới`,
       `Kho tài liệu: Kiến thức Hán Nôm (sơ đồ), ${(Store.seed.worksheets || []).length} phiếu học tập, ${(Store.seed.practices || []).length} hoạt động thực hành`,
-      `Hệ thống từ ngữ: ${(Store.seed.lexicon || []).length} mục có giải thích, phân loại và câu ví dụ`
-    ];
+      `Hệ thống từ ngữ: ${(Store.seed.lexicon || []).length} mục có giải thích, phân loại và câu ví dụ`,
+      `Kho sách giáo khoa: ${(Store.seed.textbooks || []).length} mục (SGK, chuyên đề học tập Ngữ văn 10 – 12, liên kết đọc sách điện tử)`,
+      `Tác phẩm liên quan ngoài SGK: ${(Store.seed.relatedWorks || []).length} thẻ giới thiệu tác phẩm (tác giả, thể loại, nội dung, giá trị)`
+    ] : STORE_SEED_FALLBACK.filter(c => !(Store.state.seeded || []).includes(c)).map(c => `${STORE_DEFS[c].label}: ${(Store.seed[c] || []).length} mục`);
     return `
         <div class="ad-section ad-alert">
           <h3><i class="fa-solid fa-gift"></i> Cập nhật nội dung mới</h3>

@@ -22,12 +22,16 @@ const STORE_DEFS = {
   knowledge: { label: 'Kiến thức Hán Nôm',     titleField: 'title' },
   worksheets:{ label: 'Phiếu học tập',         titleField: 'title' },
   practices: { label: 'Hoạt động thực hành',   titleField: 'title' },
-  lexicon:   { label: 'Hệ thống từ ngữ',       titleField: 'term' }
+  lexicon:   { label: 'Hệ thống từ ngữ',       titleField: 'term' },
+  textbooks: { label: 'Kho sách giáo khoa',    titleField: 'title' },
+  relatedWorks: { label: 'Tác phẩm liên quan ngoài SGK', titleField: 'title' }
 };
 // Các mục mới (từ bản cập nhật tháng 12/2026): khi máy chủ chưa có dữ liệu (hoặc Rules chưa cho đọc) thì hiển thị dữ liệu gốc.
-const STORE_SEED_FALLBACK = ['knowledge', 'worksheets', 'practices', 'lexicon'];
+const STORE_SEED_FALLBACK = ['knowledge', 'worksheets', 'practices', 'lexicon', 'textbooks', 'relatedWorks'];
 // Bản nội dung hiện tại; nội dung bổ sung (CONTENT_UPDATE) do js/content-extended.js khai báo.
+// version: bản nội dung mới nhất; dataVersion: bản có các thay đổi trên mục cũ (thêm tác phẩm, điền ô trống, sửa lỗi).
 const STORE_CONTENT_VERSION = (window.CONTENT_UPDATE && CONTENT_UPDATE.version) || 1;
+const STORE_DATA_VERSION = (window.CONTENT_UPDATE && CONTENT_UPDATE.dataVersion) || STORE_CONTENT_VERSION;
 
 // hồ sơ tác giả cũ có hai kiểu trường khác nhau -> quy về một kiểu
 function normAuthor(a) {
@@ -68,6 +72,8 @@ const Store = {
     worksheets: { get: () => window.HN_WORKSHEETS || [], set: a => { window.HN_WORKSHEETS = a; } },
     practices:  { get: () => window.HN_PRACTICES || [],  set: a => { window.HN_PRACTICES = a; } },
     lexicon:    { get: () => window.HN_LEXICON || [],    set: a => { window.HN_LEXICON = a; } },
+    textbooks:  { get: () => window.HN_TEXTBOOKS || [],  set: a => { window.HN_TEXTBOOKS = a; } },
+    relatedWorks: { get: () => window.HN_RELATED || [], set: a => { window.HN_RELATED = a; if (window.workDetail && workDetail.currentWorkId && !workDetail.editMode && !workDetail.rawEditing) workDetail.render(); } },
     allusions: {
       get: () => Object.keys(ALLUSIONS_DB).map(id => Object.assign({ id }, ALLUSIONS_DB[id])),
       set: a => { Object.keys(ALLUSIONS_DB).forEach(k => delete ALLUSIONS_DB[k]); a.forEach(x => { const c = Object.assign({}, x); delete c.id; ALLUSIONS_DB[x.id] = c; }); }
@@ -162,12 +168,10 @@ const Store = {
   },
 
   /* ---------- nội dung bổ sung của bản cập nhật (xem trước khi giáo viên bấm "Cập nhật") ---------- */
+  localVersion() { let v = 1; try { v = Number(localStorage.getItem(STORE_LOCAL_PREFIX + 'contentVersion')) || 1; } catch (e) {} return v; },
+
   needsContentUpdate() {
-    if (this.mode === 'local') {
-      if (this.ready) return false;
-      let v = 1; try { v = Number(localStorage.getItem(STORE_LOCAL_PREFIX + 'contentVersion')) || 1; } catch (e) {}
-      return v < STORE_CONTENT_VERSION;
-    }
+    if (this.mode === 'local') return !this.ready && this.localVersion() < STORE_CONTENT_VERSION;
     return this.mode === 'cloud' && this.migrated && (this.state.contentVersion || 1) < STORE_CONTENT_VERSION;
   },
 
@@ -195,8 +199,14 @@ const Store = {
     return changed ? out : null;
   },
 
+  // máy chủ chưa có các thay đổi trên mục cũ (bản dataVersion)?
+  needsDataMerge() {
+    if (this.mode === 'local') return !this.ready && this.localVersion() < STORE_DATA_VERSION;
+    return this.needsContentUpdate() && (this.state.contentVersion || 1) < STORE_DATA_VERSION;
+  },
+
   preview(name, arr) {
-    if (!this.needsContentUpdate()) return arr;
+    if (!this.needsDataMerge()) return arr;
     const U = window.CONTENT_UPDATE || {};
     const seed = this.seed[name] || [];
     const byId = new Map(seed.map(x => [x.id, x]));
@@ -232,7 +242,10 @@ const Store = {
       seeded.add(c);
     }
     // 2) Thêm các mục mới của bản cập nhật; điền ô trống; thêm ảnh tư liệu; sửa lỗi chính tả đã liệt kê
+    //    (chỉ khi máy chủ chưa nhận các thay đổi này, để không thêm lại mục thầy cô đã xoá)
+    const merge = (this.state.contentVersion || 1) < STORE_DATA_VERSION;
     for (const c of Object.keys(STORE_DEFS)) {
+      if (!merge) break;
       if (STORE_SEED_FALLBACK.includes(c)) continue;
       const raw = this.raw[c] || [];
       const have = new Map(raw.map(x => [x.id, x]));

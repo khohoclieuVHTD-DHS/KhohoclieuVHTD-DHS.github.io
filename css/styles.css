@@ -1577,7 +1577,7 @@ a.doc-chip:hover { border-color:var(--primary); color:var(--primary); }
 
 /* ==========================================================================
    BẢN CẬP NHẬT 12/2026: Kho tài liệu (Kiến thức Hán Nôm, Phiếu học tập, Hoạt động thực hành),
-   Hệ thống từ ngữ, Văn bản liên quan, ảnh tư liệu
+   Hệ thống từ ngữ, Tác phẩm liên quan, ảnh tư liệu
    ========================================================================== */
 :root { --sys-han:#8B1E1E; --sys-nom:#B7791F; --sys-qn:#1F5F8B; --sys-bt:#6B46C1;
   --font-hannom: "SimSun", "宋体", "NSimSun", "SimSun-ExtB", "Nom Na Tong Web", "Nom Na Tong", "MingLiU-ExtB", "Noto Serif SC", "Noto Serif TC", serif; }
@@ -1795,7 +1795,7 @@ a.doc-chip:hover { border-color:var(--primary); color:var(--primary); }
 .lx-src { font-size:.78rem; color:var(--text-muted); }
 @media (max-width:640px) { .lx-body { padding:4px 12px 14px; } .lx-ctx { min-width:0; } .lx-short { padding-left:0; } }
 
-/* ---------- Trang tác phẩm: văn bản liên quan, ô giải nghĩa ---------- */
+/* ---------- Trang tác phẩm: tác phẩm liên quan, ô giải nghĩa ---------- */
 .wd-related { margin-top:22px; border:2px solid var(--accent); border-radius:14px; padding:16px 18px; background:linear-gradient(180deg, var(--accent-light), var(--bg-card) 120px); scroll-margin-top:60px; }
 .wd-related > h3 { font-family:var(--font-heading); color:var(--primary); font-size:1.2rem; margin-bottom:2px; }
 .wd-rel-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:12px; margin-top:12px; }
@@ -1803,7 +1803,33 @@ a.doc-chip:hover { border-color:var(--primary); color:var(--primary); }
 .wd-rel-col h4 { font-size:.95rem; color:var(--primary); display:flex; align-items:center; gap:6px; }
 .wd-rel-col h4 span { margin-left:auto; font-size:.75rem; background:var(--primary); color:#fff; border-radius:10px; padding:0 8px; }
 .wd-rel-sub { font-size:.78rem; color:var(--text-muted); margin:2px 0 6px; }
-.wd-rel-col ul { list-style:none; padding:0; margin:0; display:flex; flex-direction:column; gap:6px; max-height:320px; overflow:auto; }
+.wd-rel-lists { max-height:420px; overflow:auto; padding-right:2px; }
+.wd-rel-col ul { list-style:none; padding:0; margin:0 0 6px; display:flex; flex-direction:column; gap:6px; }
+.wd-rel-part { font-size:.74rem; font-weight:700; text-transform:uppercase; letter-spacing:.03em; color:var(--primary); margin:8px 0 5px; display:flex; align-items:center; gap:6px; }
+.wd-rel-part-out { color:#7A5C00; border-top:1px dashed var(--border-color); padding-top:8px; }
+.wd-rel-col button.wd-rel-outbtn { background:var(--bg-card); border-style:dashed; }
+.wd-rel-intro { display:inline-block; white-space:nowrap; font-size:.66rem; font-weight:700; border-radius:8px; padding:0 6px; margin-left:6px; vertical-align:middle; background:#E8EEF7; color:#2B4C7E; border:1px solid #B9C8E0; }
+.wd-related > .wd-muted .wd-rel-ext, .wd-related > .wd-muted .wd-rel-intro { margin-left:0; }
+.wd-rel-add { margin-top:8px; }
+.wd-out-overlay { position:fixed; inset:0; z-index:3200; background:rgba(20,14,8,.55); display:flex; align-items:center; justify-content:center; padding:16px; }
+.wd-out-card { position:relative; background:var(--bg-card); color:var(--text-main); border-radius:16px; border-top:6px solid var(--accent); max-width:640px; width:100%; max-height:88vh; overflow:auto; padding:22px 24px 18px; box-shadow:0 20px 50px rgba(0,0,0,.35);
+  font-family:var(--font-sans), "Nom Na Tong Web", "Nom Na Tong", "SimSun-ExtB", "MingLiU-ExtB", sans-serif; }
+.wd-out-x { position:absolute; top:10px; right:12px; border:none; background:transparent; font-size:1.3rem; color:var(--text-muted); cursor:pointer; }
+.wd-out-kicker { font-size:.75rem; font-weight:700; color:#7A5C00; text-transform:uppercase; letter-spacing:.04em; margin:0 30px 4px 0; }
+.wd-out-card h3 { font-family:var(--font-heading); color:var(--primary); font-size:1.35rem; margin:0 30px 2px 0; }
+.wd-out-han { font-size:1.25rem; color:var(--text-muted); margin:0 0 10px; }
+.wd-out-meta { display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:8px; margin:8px 0 10px; }
+.wd-out-meta div { background:var(--bg-parchment); border:1px solid var(--border-color); border-radius:10px; padding:6px 10px; }
+.wd-out-meta dt { font-size:.7rem; text-transform:uppercase; color:var(--text-muted); font-weight:700; }
+.wd-out-meta dd { margin:0; font-size:.9rem; }
+.wd-out-tags { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:6px; }
+.wd-out-tags span { font-size:.76rem; background:var(--accent-light); color:#5c4400; border-radius:10px; padding:2px 9px; }
+.wd-out-card h4 { font-size:.95rem; color:var(--primary); margin:12px 0 4px; }
+.wd-out-card p { line-height:1.6; margin:0 0 4px; }
+.wd-out-why { background:var(--primary-light); border-radius:10px; padding:8px 12px; margin-top:12px !important; font-size:.9rem; }
+.wd-out-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; }
+.wd-out-actions a.btn { text-decoration:none; }
+.wd-out-note { font-size:.76rem; color:var(--text-muted); margin-top:10px !important; }
 .wd-rel-col button { width:100%; text-align:left; border:1px solid var(--border-color); background:var(--bg-parchment); color:var(--text-main); border-radius:8px; padding:7px 10px; cursor:pointer; font:inherit; transition:var(--transition); }
 .wd-rel-col button:hover { border-color:var(--primary); background:var(--primary-light); }
 .wd-rel-col button b { font-size:.9rem; }
@@ -1848,3 +1874,48 @@ a.doc-chip:hover { border-color:var(--primary); color:var(--primary); }
 }
 .wd-fig.wd-img-err img { display:none; }
 .wd-fig.wd-img-err a::before { content:"Không tải được ảnh – bấm để mở ảnh gốc"; display:block; padding:24px 10px; font-size:.8rem; text-align:center; color:var(--text-muted); background:var(--bg-parchment); border:1px dashed var(--border-color); border-radius:8px; }
+
+/* ---------- Kho sách giáo khoa ---------- */
+.tb-intro { display:flex; flex-direction:column; gap:8px; background:linear-gradient(135deg, var(--accent-light), var(--bg-card)); border:1px solid var(--border-color); border-radius:14px; padding:16px 20px; margin-bottom:14px; }
+.tb-intro h3 { font-family:var(--font-heading); color:var(--primary); font-size:1.2rem; margin-bottom:4px; }
+.tb-intro p { font-size:.9rem; line-height:1.6; }
+.tb-copy { font-size:.8rem !important; color:var(--text-muted); }
+.tb-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(340px, 1fr)); gap:16px; }
+.tb-card { background:var(--bg-card); border:1px solid var(--border-color); border-radius:14px; padding:16px; display:flex; flex-direction:column; gap:10px; box-shadow:var(--shadow-sm); scroll-margin-top:80px; }
+.tb-card.tb-focus { border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-light), var(--shadow-md); }
+.tb-top { display:flex; gap:14px; align-items:flex-start; padding-right:36px; }
+.tb-cover, .tb-cover-img { width:96px; height:132px; flex:none; border-radius:4px 10px 10px 4px; box-shadow:3px 4px 10px rgba(0,0,0,.25); }
+.tb-cover-img { object-fit:cover; }
+.tb-cover { position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; color:#fff; text-align:center; padding:8px 6px 8px 12px;
+  background:linear-gradient(135deg, #8B1E1E, #c0392b); overflow:hidden; }
+.tb-cover::before { content:""; position:absolute; left:0; top:0; bottom:0; width:8px; background:rgba(0,0,0,.25); }
+.tb-cover::after { content:""; position:absolute; right:-18px; bottom:-18px; width:60px; height:60px; border-radius:50%; background:rgba(255,255,255,.12); }
+.tb-g11 { background:linear-gradient(135deg, #1F5F8B, #2E86C1); }
+.tb-g12 { background:linear-gradient(135deg, #2F6B3A, #43A047); }
+.tb-g0, .tb-bo { background:linear-gradient(135deg, #5a4f45, #8d7b68); }
+.tb-cd { background-image:repeating-linear-gradient(45deg, rgba(255,255,255,.08) 0 6px, transparent 6px 12px), linear-gradient(135deg, #B7791F, #D4A017); }
+.tb-c-sub { font-size:.5rem; line-height:1.15; opacity:.9; text-transform:uppercase; letter-spacing:.02em; }
+.tb-c-title { font-family:var(--font-heading); font-size:.95rem; font-weight:800; letter-spacing:.04em; }
+.tb-c-grade { font-family:var(--font-heading); font-size:1.7rem; font-weight:800; line-height:1; }
+.tb-c-tap { font-size:.6rem; font-weight:700; letter-spacing:.06em; background:rgba(255,255,255,.2); border-radius:6px; padding:1px 6px; }
+.tb-info h4 { font-size:1.05rem; line-height:1.35; margin:2px 0 4px; }
+.tb-kind { font-size:.72rem; font-weight:600; color:var(--text-muted); text-transform:uppercase; letter-spacing:.03em; }
+.tb-kind b { color:var(--primary); text-transform:none; }
+.tb-series { font-size:.82rem; color:var(--text-muted); font-weight:600; margin-bottom:4px; }
+.tb-card a.btn { text-decoration:none; }
+.tb-bo .tb-c-grade { font-size:1.15rem; }
+.tb-meta { font-size:.8rem; color:var(--text-muted); line-height:1.45; margin:2px 0; }
+.tb-meta i { width:14px; text-align:center; margin-right:3px; }
+.tb-note { font-size:.84rem; color:var(--text-main); background:var(--bg-parchment); border-radius:8px; padding:8px 10px; line-height:1.55; }
+.tb-works > b { display:block; font-size:.86rem; color:var(--primary); margin-bottom:6px; }
+.tb-bai { margin-bottom:8px; }
+.tb-bai-n { display:block; font-size:.8rem; font-weight:700; color:var(--text-muted); margin-bottom:4px; }
+.tb-bai ul { list-style:none; padding:0; margin:0; display:flex; flex-direction:column; gap:4px; }
+.tb-bai button { width:100%; text-align:left; border:1px solid var(--border-color); background:var(--bg-parchment); color:var(--text-main); border-radius:8px; padding:6px 10px; cursor:pointer; font:inherit; font-size:.88rem; transition:var(--transition); }
+.tb-bai button:hover { border-color:var(--primary); background:var(--primary-light); }
+.tb-bai small { color:var(--text-muted); }
+.tb-page { display:inline-block; min-width:52px; font-size:.75rem; font-weight:700; color:#fff; background:var(--primary); border-radius:8px; padding:0 6px; margin-right:6px; text-align:center; }
+.tb-none { font-size:.82rem; color:var(--text-muted); font-style:italic; }
+.wd-sgk-link { border:1px solid var(--accent); background:var(--accent-light); color:#7A5C00; border-radius:10px; padding:0 8px; font:inherit; font-size:.72rem; font-weight:700; cursor:pointer; margin-left:6px; }
+.wd-sgk-link:hover { background:var(--accent); color:#3d2c00; }
+@media (max-width:768px) { .tb-grid { grid-template-columns:minmax(0,1fr); } }

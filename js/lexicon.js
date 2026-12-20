@@ -115,8 +115,21 @@ const Lexicon = {
   },
 
   markHit(hit) {
-    const st = hit.words[hit.a].start, en = hit.words[hit.b - 1].end;
-    return this.e(hit.line.slice(0, st)) + '<mark>' + this.e(hit.line.slice(st, en)) + '</mark>' + this.e(hit.line.slice(en));
+    const line = hit.line;
+    let st = hit.words[hit.a].start, en = hit.words[hit.b - 1].end;
+    let a = 0, b = line.length, pre = '', post = '';
+    if (line.length > 220) {
+      // đoạn văn dài: lấy câu chứa từ ngữ
+      const before = line.slice(0, st), after = line.slice(en);
+      const m = before.match(/.*[.!?…;:]["”’»]?\s+/s);
+      if (m) { a = m[0].length; pre = '…'; }
+      const n = after.search(/[.!?…](?=["”’»]?(\s|$))/);
+      if (n >= 0) { b = en + n + 1; if (b < line.length - 2) post = '…'; }
+    }
+    // bỏ dấu ngoặc kép, khoảng trắng thừa ở hai đầu (thẻ q đã tự thêm ngoặc kép)
+    while (a < st && /[\s“”"'‘’«»]/.test(line[a])) a++;
+    while (b > en && /[\s“”"'‘’«»]/.test(line[b - 1])) b--;
+    return pre + this.e(line.slice(a, st)) + '<mark>' + this.e(line.slice(st, en)) + '</mark>' + this.e(line.slice(en, b)) + post;
   },
 
   // in đậm từ ngữ trong câu ví dụ
@@ -253,8 +266,7 @@ const Lexicon = {
       ${cls.length ? `<div class="lx-class">${cls.map(([k, v]) => `<span><small>${k}</small>${this.e(v)}</span>`).join('')}</div>` : ''}
       ${x.tich ? `<div class="lx-story"><b><i class="fa-solid fa-scroll"></i> Câu chuyện gốc, xuất xứ</b><p>${this.e(x.tich)}</p></div>` : ''}
       ${ex ? `<div class="lx-ex"><b><i class="fa-solid fa-pen-nib"></i> Đặt câu trong các ngữ cảnh</b><ul>${ex}</ul></div>` : ''}
-      ${inWorks ? `<div class="lx-in"><b><i class="fa-solid fa-quote-left"></i> Trong tác phẩm</b><ul>${inWorks}</ul></div>` : ''}
-      ${x.auto ? `<p class="lx-src">Nguồn: ${this.e(String(x.src || 'chú giải trong văn bản').replace(/Chú thích SGK/g, 'chú thích sách giáo khoa'))}. Mục này chưa có câu ví dụ riêng.</p>` : ''}`;
+      ${inWorks ? `<div class="lx-in"><b><i class="fa-solid fa-quote-left"></i> Trong tác phẩm</b><ul>${inWorks}</ul></div>` : ''}`;
   },
 
   setQ(v) { this.q = v; this.openId = null; this.refresh(); },

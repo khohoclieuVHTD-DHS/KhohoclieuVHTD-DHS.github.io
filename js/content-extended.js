@@ -229,10 +229,13 @@
     'tho-co-the-han': 'Thơ chữ Hán cổ thể (ca, hành)',
     'tho-nom-duong-luat': 'Thơ Nôm Đường luật',
     'truyen-tho-nom': 'Truyện thơ Nôm',
-    'van-chinh-luan': 'Văn chính luận (cáo, chiếu, văn bia)',
+    'van-chinh-luan': 'Văn chính luận (cáo, chiếu, hịch, văn bia)',
     'truyen-truyen-ky': 'Truyện truyền kỳ',
     'hat-noi': 'Hát nói (ca trù)',
-    'van-te': 'Văn tế'
+    'van-te': 'Văn tế',
+    'phu': 'Phú',
+    'ngam-khuc': 'Ngâm khúc (song thất lục bát)',
+    'tieu-thuyet': 'Tiểu thuyết chương hồi'
   };
   const WORK_PATCH = {
     'hien-tai-nguyen-khi-quoc-gia': { genreGroup: 'van-chinh-luan', form: 'Văn bia (bài kí)', themes: ['Trọng dụng hiền tài'],
@@ -372,8 +375,9 @@
   const newImages = [];
   Object.values(WORK_IMAGES).forEach(list => list.forEach(im => { if (!newImages.includes(im.src)) newImages.push(im.src); }));
   window.CONTENT_UPDATE = {
-    version: 2,
-    label: 'Bản cập nhật 12/2026: Kiến thức Hán Nôm, phiếu học tập, hoạt động thực hành, hệ thống từ ngữ, văn bản đọc mở rộng, ảnh tư liệu',
+    version: 4,        // bản 3: thêm Kho sách giáo khoa; bản 4: tác phẩm liên quan ngoài SGK
+    dataVersion: 2,    // các thay đổi trên mục cũ (thêm tác phẩm, điền ô trống, sửa lỗi) thuộc bản 2
+    label: 'Bản cập nhật 12/2026: Kho sách giáo khoa, Kiến thức Hán Nôm, phiếu học tập, hoạt động thực hành, hệ thống từ ngữ, văn bản đọc mở rộng, ảnh tư liệu',
     add: { works: extIds, workTexts: extIds, authors: NEW_AUTHORS.map(a => a.id), quizzes: NEW_QUIZZES.map(q => q.id) },
     fill: {
       works: ['themes', 'genreGroup', 'form', 'writingPrompt'],
