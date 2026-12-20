@@ -290,7 +290,7 @@ class WorkDetail {
       ${this.glossLegend()}`;
   }
 
-  // Văn bản Nôm mới có bản quốc ngữ (chưa có chữ Nôm): cột văn bản quốc ngữ + cột diễn nghĩa, ngang hàng từng câu
+  // Văn bản Nôm mới có bản quốc ngữ (chưa có chữ Nôm): cột văn bản quốc ngữ + cột dịch nghĩa, ngang hàng từng câu
   renderNomQn(t) {
     const Q = WorkDetail.splitLines(t.quocNgu), D = WorkDetail.splitLines(t.dichNghia || '');
     const hasTitle = t.titleRow !== false && Q.length > 0;
@@ -303,7 +303,7 @@ class WorkDetail {
         <div class="wd-qn">${this.glossText(q) || '&nbsp;'}</div><div class="wd-dn">${d ? this.glossText(d) : '&nbsp;'}</div></div>`;
     }).join('');
     return `
-      <div class="wd-head-row wd-head2"><div>Văn bản (chữ quốc ngữ)</div><div>Diễn nghĩa</div></div>
+      <div class="wd-head-row wd-head2"><div>Văn bản (chữ quốc ngữ)</div><div>Dịch nghĩa</div></div>
       ${dOff !== null ? `<div class="wd-text">${rows}</div>` : `
       <div class="wd-par3 wd-par2"><div class="wd-text">${Q.map((q, i) => `<div class="wd-row wd-row1${i === 0 && hasTitle ? ' wd-title-row' : ''}"><div class="wd-qn">${this.glossText(q)}</div></div>`).join('')}</div>
         <div class="wd-dn-col">${D.map(l => `<p>${this.glossText(l)}</p>`).join('')}</div></div>`}

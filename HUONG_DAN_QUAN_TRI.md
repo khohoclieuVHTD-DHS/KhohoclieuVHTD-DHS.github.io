@@ -43,5 +43,5 @@ Mỗi mục là một tài liệu: `works`, `workTexts` (văn bản theo mã tá
 Collection cũ `appData` chỉ còn để đọc khi chuyển dữ liệu.
 
 ## Nguồn nội dung bổ sung
-- Nguyên tác, phiên âm các văn bản đọc mở rộng: đối chiếu Thi Viện (thivien.net) và tuyển tập Thơ văn Lý – Trần; dịch nghĩa, chú thích, diễn nghĩa văn bản Nôm do nhóm biên soạn.
+- Nguyên tác, phiên âm các văn bản đọc mở rộng: đối chiếu Thi Viện (thivien.net) và tuyển tập Thơ văn Lý – Trần; dịch nghĩa (cả văn bản Nôm), chú thích do nhóm biên soạn.
 - Kiến thức Hán Nôm: nguồn ghi cuối mỗi mục (báo Nhân Dân, VietnamPlus, VnExpress, Viện Hàn lâm KHXH, Wikipedia…). Ảnh tư liệu: Wikimedia Commons.

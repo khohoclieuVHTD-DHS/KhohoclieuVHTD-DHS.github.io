@@ -440,7 +440,7 @@ class MedievalApp {
       `${(add.works || []).length} văn bản đọc mở rộng (đủ nguyên tác, phiên âm, dịch nghĩa, chú thích) và mục "Tác phẩm liên quan" cho mọi tác phẩm`,
       `${(add.authors || []).length} hồ sơ tác giả mới; bổ sung tiểu sử, quê quán, phong cách cho các tác giả còn thiếu`,
       `${(add.quizzes || []).length} câu hỏi củng cố mới; chủ đề, nhóm thể loại, đề viết cho các tác phẩm`,
-      `Diễn nghĩa cho các văn bản Nôm (Cảnh ngày hè, Ngôn chí 3, Trao duyên, Chí khí anh hùng) và ảnh tư liệu mới`,
+      `Dịch nghĩa cho các văn bản Nôm (Cảnh ngày hè, Ngôn chí 3, Trao duyên, Chí khí anh hùng) và ảnh tư liệu mới`,
       `Kho tài liệu: Kiến thức Hán Nôm (sơ đồ), ${(Store.seed.worksheets || []).length} phiếu học tập, ${(Store.seed.practices || []).length} hoạt động thực hành`,
       `Hệ thống từ ngữ: ${(Store.seed.lexicon || []).length} mục có giải thích, phân loại và câu ví dụ`,
       `Kho sách giáo khoa: ${(Store.seed.textbooks || []).length} mục (SGK, chuyên đề học tập Ngữ văn 10 – 12, liên kết đọc sách điện tử)`

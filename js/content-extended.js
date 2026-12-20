@@ -2,7 +2,7 @@
  * NỘI DUNG BỔ SUNG (bản cập nhật 12/2026)
  *  - Văn bản đọc mở rộng (cùng tác giả / cùng thể loại / cùng chủ đề) có đủ nguyên tác, phiên âm, dịch nghĩa, chú thích.
  *  - Chủ đề, nhóm thể loại, đề viết cho 17 tác phẩm; hồ sơ tác giả còn thiếu; câu hỏi củng cố; ảnh tư liệu.
- *  - Phần "diễn nghĩa" cho các văn bản Nôm (để cột Dịch nghĩa không còn trống).
+ *  - Phần "dịch nghĩa" cho các văn bản Nôm (để cột Dịch nghĩa không còn trống).
  * Dịch nghĩa và chú thích của các văn bản đọc mở rộng do nhóm biên soạn thực hiện; nguyên tác và phiên âm
  * đối chiếu với Thi Viện (thivien.net) và các nguồn ghi ở từng bài.
  * Tệp này phải nạp SAU js/data.js và js/work-texts.js, TRƯỚC js/work-detail.js và js/store.js.
