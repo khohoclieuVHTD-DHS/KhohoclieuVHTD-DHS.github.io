@@ -443,9 +443,9 @@ class MedievalApp {
       `Diễn nghĩa cho các văn bản Nôm (Cảnh ngày hè, Ngôn chí 3, Trao duyên, Chí khí anh hùng) và ảnh tư liệu mới`,
       `Kho tài liệu: Kiến thức Hán Nôm (sơ đồ), ${(Store.seed.worksheets || []).length} phiếu học tập, ${(Store.seed.practices || []).length} hoạt động thực hành`,
       `Hệ thống từ ngữ: ${(Store.seed.lexicon || []).length} mục có giải thích, phân loại và câu ví dụ`,
-      `Kho sách giáo khoa: ${(Store.seed.textbooks || []).length} mục (SGK, chuyên đề học tập Ngữ văn 10 – 12, liên kết đọc sách điện tử)`,
-      `Tác phẩm liên quan ngoài SGK: ${(Store.seed.relatedWorks || []).length} thẻ giới thiệu tác phẩm (tác giả, thể loại, nội dung, giá trị)`
-    ] : STORE_SEED_FALLBACK.filter(c => !(Store.state.seeded || []).includes(c)).map(c => `${STORE_DEFS[c].label}: ${(Store.seed[c] || []).length} mục`);
+      `Kho sách giáo khoa: ${(Store.seed.textbooks || []).length} mục (SGK, chuyên đề học tập Ngữ văn 10 – 12, liên kết đọc sách điện tử)`
+    ].concat((U.adds || []).map(b => b.label)) : STORE_SEED_FALLBACK.filter(c => !(Store.state.seeded || []).includes(c)).map(c => `${STORE_DEFS[c].label}: ${(Store.seed[c] || []).length} mục`)
+      .concat((U.adds || []).filter(b => (Store.state.contentVersion || 1) < (b.v || 0)).map(b => b.label));
     return `
         <div class="ad-section ad-alert">
           <h3><i class="fa-solid fa-gift"></i> Cập nhật nội dung mới</h3>

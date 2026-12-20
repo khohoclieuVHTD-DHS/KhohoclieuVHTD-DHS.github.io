@@ -290,6 +290,27 @@ class WorkDetail {
       ${this.glossLegend()}`;
   }
 
+  // Văn bản Nôm mới có bản quốc ngữ (chưa có chữ Nôm): cột văn bản quốc ngữ + cột diễn nghĩa, ngang hàng từng câu
+  renderNomQn(t) {
+    const Q = WorkDetail.splitLines(t.quocNgu), D = WorkDetail.splitLines(t.dichNghia || '');
+    const hasTitle = t.titleRow !== false && Q.length > 0;
+    let dOff = null;
+    if (D.length && D.length === Q.length - (hasTitle ? 1 : 0)) dOff = hasTitle ? 1 : 0;
+    else if (D.length && D.length === Q.length) dOff = 0;
+    const rows = Q.map((q, i) => {
+      const d = dOff !== null && i >= dOff ? D[i - dOff] : '';
+      return `<div class="wd-row wd-row2${i === 0 && hasTitle ? ' wd-title-row' : ''}" data-line="${i}">
+        <div class="wd-qn">${this.glossText(q) || '&nbsp;'}</div><div class="wd-dn">${d ? this.glossText(d) : '&nbsp;'}</div></div>`;
+    }).join('');
+    return `
+      <div class="wd-head-row wd-head2"><div>Văn bản (chữ quốc ngữ)</div><div>Diễn nghĩa</div></div>
+      ${dOff !== null ? `<div class="wd-text">${rows}</div>` : `
+      <div class="wd-par3 wd-par2"><div class="wd-text">${Q.map((q, i) => `<div class="wd-row wd-row1${i === 0 && hasTitle ? ' wd-title-row' : ''}"><div class="wd-qn">${this.glossText(q)}</div></div>`).join('')}</div>
+        <div class="wd-dn-col">${D.map(l => `<p>${this.glossText(l)}</p>`).join('')}</div></div>`}
+      <p class="wd-hint"><i class="fa-solid fa-circle-info"></i> Tác phẩm viết bằng chữ Nôm; bản chữ Nôm đang được nhóm biên soạn đối chiếu, bổ sung.</p>
+      ${this.glossLegend()}`;
+  }
+
   glossLegend() {
     if (!this.glossOn() || !this.gl.length) return '';
     const nd = this.gl.filter(e => (GLOSS_TYPES[e.type] || {}).cls === 'g-dien').length;
@@ -334,6 +355,7 @@ class WorkDetail {
     this.prepareGloss(t);
     let main;
     if (this.editMode || WorkDetail.hasHanIn(t)) main = this.renderParallel(t);
+    else if ((t.quocNgu || '').trim() && !(t.han || '').trim()) main = this.renderNomQn(t);
     else if ((t.vanBan || '').trim() || (t.dichNghia || '').trim()) main = this.renderVietOnly(t);
     else main = `<div class="wd-empty"><i class="fa-solid fa-hourglass-half"></i><p>Văn bản của tác phẩm này đang được cập nhật.</p></div>`;
     const extra = this.editMode ? '' : `
@@ -351,21 +373,20 @@ class WorkDetail {
   /* ================= TÁC PHẨM LIÊN QUAN (cùng tác giả / cùng thể loại / cùng chủ đề; trong và ngoài SGK) ================= */
   relatedGroups(work) {
     const all = (MEDIEVAL_DATA.works || []).filter(w => w.id !== work.id);
-    const outAll = (window.HN_RELATED || []).slice().sort((a, b) => (a.order || 0) - (b.order || 0));
     const sgkKey = w => w.sgk ? (w.sgk.lop * 1e6 + (w.sgk.docThem ? 5e5 : 0) + (w.sgk.tap || 0) * 1e4 + (w.sgk.trang || 0)) : 9e9 + (w.order || 0);
     const sort = arr => arr.slice().sort((a, b) => sgkKey(a) - sgkKey(b));
     const themes = work.themes || [];
     const gg = window.GENRE_GROUPS || {};
-    const pack = (lib, out) => { lib = sort(lib); return { inSgk: lib.filter(w => w.sgk && !w.extended), libOut: lib.filter(w => !w.sgk || w.extended), outside: out }; };
+    const pack = lib => { lib = sort(lib); return { inSgk: lib.filter(w => w.sgk && !w.extended), libOut: lib.filter(w => !w.sgk || w.extended) }; };
     const byTheme = x => (x.themes || []).some(t => themes.includes(t));
     return [
       Object.assign({ key: 'author', icon: 'fa-user-pen', title: 'Cùng tác giả', sub: work.authorName || '' },
-        work.authorId ? pack(all.filter(w => w.authorId === work.authorId), outAll.filter(x => (x.authorIds || []).includes(work.authorId))) : pack([], [])),
+        pack(work.authorId ? all.filter(w => w.authorId === work.authorId) : [])),
       Object.assign({ key: 'genre', icon: 'fa-shapes', title: 'Cùng thể loại', sub: gg[work.genreGroup] || work.genre || '' },
-        work.genreGroup ? pack(all.filter(w => w.genreGroup === work.genreGroup), outAll.filter(x => x.genreGroup === work.genreGroup)) : pack([], [])),
+        pack(work.genreGroup ? all.filter(w => w.genreGroup === work.genreGroup) : [])),
       Object.assign({ key: 'theme', icon: 'fa-tags', title: 'Cùng chủ đề', sub: themes.join(' · '), themes },
-        themes.length ? pack(all.filter(byTheme), outAll.filter(byTheme)) : pack([], []))
-    ].map(g => Object.assign(g, { total: g.inSgk.length + g.libOut.length + g.outside.length }));
+        pack(themes.length ? all.filter(byTheme) : []))
+    ].map(g => Object.assign(g, { total: g.inSgk.length + g.libOut.length }));
   }
 
   renderRelated() {
@@ -378,90 +399,30 @@ class WorkDetail {
     const sharedTh = (x, g) => g.themes ? (x.themes || []).filter(t => g.themes.includes(t)) : [];
     const thLine = sh => sh.length ? `<small class="wd-rel-th"><i class="fa-solid fa-tag"></i> ${escHtml(sh.join(' · '))}</small>` : '';
     const chip = (w, g) => {
-      const tag = w.extended ? '<span class="wd-rel-ext">Đủ văn bản</span>' : (w.sgk ? `<span class="wd-rel-sgk">Lớp ${escHtml(w.sgk.lop)}${w.sgk.docThem ? ' · đọc thêm' : ''}</span>` : '');
+      const tag = w.extended ? '<span class="wd-rel-ext">Ngoài SGK</span>' : (w.sgk ? `<span class="wd-rel-sgk">Lớp ${escHtml(w.sgk.lop)}${w.sgk.docThem ? ' · đọc thêm' : ''}</span>` : '');
       return `<li><button onclick="workDetail.open('${escHtml(w.id)}')"><b>${escHtml(w.title)}</b>${tag}
         <small>${escHtml(w.authorName || '')}${w.genre ? ' · ' + escHtml(w.genre) : ''}</small>${thLine(sharedTh(w, g))}</button></li>`;
     };
-    const outChip = (x, g) => `<li><button class="wd-rel-outbtn" onclick="workDetail.openOutside('${escHtml(x.id)}')"><b>${escHtml(x.title)}</b><span class="wd-rel-intro">Giới thiệu</span>
-        <small>${escHtml(x.tacGia || '')}${x.theLoai ? ' · ' + escHtml(x.theLoai) : ''}</small>${thLine(sharedTh(x, g))}</button></li>`;
     const nIn = new Set(), nOut = new Set();
-    groups.forEach(g => { g.inSgk.forEach(w => nIn.add(w.id)); g.libOut.concat(g.outside).forEach(w => nOut.add(w.id)); });
+    groups.forEach(g => { g.inSgk.forEach(w => nIn.add(w.id)); g.libOut.forEach(w => nOut.add(w.id)); });
     return `
       <section class="wd-related" id="wd-related">
         <h3><i class="fa-solid fa-diagram-project"></i> Tác phẩm liên quan</h3>
         <p class="wd-muted">Mở rộng đọc hiểu theo tác giả, thể loại, chủ đề: <b>${nIn.size}</b> tác phẩm trong sách giáo khoa và <b>${nOut.size}</b> tác phẩm ngoài sách giáo khoa.
-          Nhãn <span class="wd-rel-ext">Đủ văn bản</span> mở trang đầy đủ nguyên tác, phiên âm, dịch nghĩa, chú thích; nhãn <span class="wd-rel-intro">Giới thiệu</span> mở thẻ tóm tắt tác giả, thể loại, nội dung và giá trị.</p>
-        ${teacher ? `<button class="btn btn-outline btn-sm wd-rel-add" onclick="Editor.open('relatedWorks')"><i class="fa-solid fa-plus"></i> Thêm tác phẩm ngoài SGK</button>` : ''}
+          Bấm vào một tác phẩm để xem đầy đủ nguyên tác, phiên âm, dịch nghĩa, chú thích và thông tin tác giả.</p>
+        ${teacher ? `<button class="btn btn-outline btn-sm wd-rel-add" onclick="Editor.open('works', null, { extended: true })"><i class="fa-solid fa-plus"></i> Thêm văn bản đọc mở rộng</button>` : ''}
         <div class="wd-rel-grid">${groups.map(g => `
           <div class="wd-rel-col"><h4><i class="fa-solid ${g.icon}"></i> ${g.title} <span>${g.total}</span></h4>
             ${g.sub ? `<p class="wd-rel-sub">${escHtml(g.sub)}</p>` : ''}
             <div class="wd-rel-lists">
               ${g.inSgk.length ? `<p class="wd-rel-part"><i class="fa-solid fa-book"></i> Trong sách giáo khoa · ${g.inSgk.length}</p><ul>${g.inSgk.map(w => chip(w, g)).join('')}</ul>` : ''}
-              ${g.libOut.length + g.outside.length ? `<p class="wd-rel-part wd-rel-part-out"><i class="fa-solid fa-book-open-reader"></i> Ngoài sách giáo khoa · ${g.libOut.length + g.outside.length}</p>
-                <ul>${g.libOut.map(w => chip(w, g)).join('')}${g.outside.map(x => outChip(x, g)).join('')}</ul>` : ''}
+              ${g.libOut.length ? `<p class="wd-rel-part wd-rel-part-out"><i class="fa-solid fa-book-open-reader"></i> Ngoài sách giáo khoa · ${g.libOut.length}</p>
+                <ul>${g.libOut.map(w => chip(w, g)).join('')}</ul>` : ''}
             </div></div>`).join('')}</div>
         ${lex.length ? `<div class="wd-rel-lex"><h4><i class="fa-solid fa-spell-check"></i> Mở rộng vốn từ: ${lex.length} từ ngữ của bài trong Hệ thống từ ngữ</h4>
           <div class="wd-lex-chips">${lex.slice(0, 40).map(x => `<button onclick="Lexicon.openEntry('${escHtml(x.id)}')">${escHtml(x.term)}</button>`).join('')}</div>
           <button class="btn btn-outline btn-sm" onclick="Lexicon.openForWork('${escHtml(work.id)}')"><i class="fa-solid fa-arrow-right"></i> Xem giải thích và câu ví dụ</button></div>` : ''}
       </section>`;
-  }
-
-  // Thẻ giới thiệu tác phẩm ngoài SGK (chưa có văn bản đầy đủ trong thư viện)
-  openOutside(id) {
-    const x = (window.HN_RELATED || []).find(o => o.id === id);
-    if (!x) return;
-    this.closeOutside();
-    const work = (MEDIEVAL_DATA.works || []).find(w => w.id === this.currentWorkId);
-    const gg = window.GENRE_GROUPS || {};
-    const authorNames = (x.authorIds || []).map(a => ((MEDIEVAL_DATA.authors || []).find(o => o.id === a) || {}).name).filter(Boolean);
-    const why = [];
-    if (work) {
-      if (work.authorId && (x.authorIds || []).includes(work.authorId)) why.push('cùng tác giả ' + (work.authorName || ''));
-      if (work.genreGroup && x.genreGroup === work.genreGroup) why.push('cùng thể loại ' + (gg[x.genreGroup] || '').toLowerCase());
-      const sh = (x.themes || []).filter(t => (work.themes || []).includes(t));
-      if (sh.length) why.push('chung chủ đề ' + sh.join(', ').toLowerCase());
-    }
-    const lib = (MEDIEVAL_DATA.works || []).filter(w => w.id !== (work && work.id) && (
-      (x.authorIds || []).includes(w.authorId) || (x.genreGroup && w.genreGroup === x.genreGroup) || (w.themes || []).some(t => (x.themes || []).includes(t))));
-    const q = String(x.title || '').split(' (')[0];
-    const link = (x.lienKet || '').trim() || ('https://vi.wikisource.org/w/index.php?search=' + encodeURIComponent(q) + '&ns0=1');
-    const sid = escHtml(x.id);
-    const box = document.createElement('div');
-    box.id = 'wd-out'; box.className = 'wd-out-overlay';
-    box.onclick = e => { if (e.target === box) this.closeOutside(); };
-    box.innerHTML = `
-      <div class="wd-out-card" role="dialog" aria-modal="true" aria-label="${escHtml(x.title)}">
-        <button class="wd-out-x" title="Đóng" onclick="workDetail.closeOutside()"><i class="fa-solid fa-xmark"></i></button>
-        <p class="wd-out-kicker"><i class="fa-solid fa-book-open-reader"></i> Tác phẩm liên quan · ngoài sách giáo khoa</p>
-        <h3>${escHtml(x.title)}</h3>
-        ${x.han ? `<p class="wd-out-han">${escHtml(x.han)}</p>` : ''}
-        <dl class="wd-out-meta">
-          <div><dt>Tác giả</dt><dd>${escHtml(x.tacGia || authorNames.join(', ') || '—')}</dd></div>
-          ${x.thoiGian ? `<div><dt>Thời gian</dt><dd>${escHtml(x.thoiGian)}</dd></div>` : ''}
-          <div><dt>Thể loại</dt><dd>${escHtml(x.theLoai || gg[x.genreGroup] || '—')}</dd></div>
-        </dl>
-        ${(x.themes || []).length ? `<div class="wd-out-tags">${x.themes.map(t => `<span><i class="fa-solid fa-tag"></i> ${escHtml(t)}</span>`).join('')}</div>` : ''}
-        <h4>Nội dung chính</h4><p>${escHtml(x.tomTat || '')}</p>
-        ${x.giaTri ? `<h4>Giá trị · gợi ý đọc kết nối</h4><p>${escHtml(x.giaTri)}</p>` : ''}
-        ${work && why.length ? `<p class="wd-out-why"><i class="fa-solid fa-link"></i> Liên hệ với <b>${escHtml(work.title)}</b>: ${escHtml(why.join('; '))}.</p>` : ''}
-        ${lib.length ? `<h4>Đọc kết hợp trong thư viện</h4><div class="wd-lex-chips">${lib.slice(0, 10).map(w => `<button onclick="workDetail.closeOutside(); workDetail.open('${escHtml(w.id)}')">${escHtml(w.title)}</button>`).join('')}</div>` : ''}
-        <div class="wd-out-actions">
-          <a class="btn btn-primary btn-sm" href="${escHtml(link)}" target="_blank" rel="noopener"><i class="fa-solid fa-magnifying-glass"></i> Tìm đọc văn bản</a>
-          ${window.isTeacher ? `<button class="btn btn-outline btn-sm" onclick="workDetail.closeOutside(); Editor.open('relatedWorks','${sid}')"><i class="fa-solid fa-pen"></i> Sửa</button>
-            <button class="btn btn-outline btn-sm" onclick="workDetail.closeOutside(); Editor.remove('relatedWorks','${sid}')"><i class="fa-solid fa-trash"></i> Xoá</button>` : ''}
-        </div>
-        <p class="wd-out-note">Thẻ giới thiệu do nhóm biên soạn. Nguyên tác và bản dịch xem ở nguồn bên ngoài (mặc định tìm trên Wikisource tiếng Việt).</p>
-      </div>`;
-    document.body.appendChild(box);
-    this._outKey = e => { if (e.key === 'Escape') { e.stopPropagation(); this.closeOutside(); } };
-    document.addEventListener('keydown', this._outKey, true);
-    const xb = box.querySelector('.wd-out-x'); if (xb) xb.focus();
-  }
-
-  closeOutside() {
-    const el = document.getElementById('wd-out');
-    if (el) el.remove();
-    if (this._outKey) { document.removeEventListener('keydown', this._outKey, true); this._outKey = null; }
   }
 
   scrollToRelated() {
@@ -573,7 +534,6 @@ class WorkDetail {
   }
 
   close() {
-    this.closeOutside();
     if (this.editMode && this.dirty && !confirm('Có thay đổi chưa lưu. Đóng và bỏ các thay đổi này?')) return;
     const modal = document.getElementById('work-detail-modal');
     if (modal) modal.style.display = 'none';

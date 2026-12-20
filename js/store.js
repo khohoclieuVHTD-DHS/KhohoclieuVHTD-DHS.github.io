@@ -23,15 +23,16 @@ const STORE_DEFS = {
   worksheets:{ label: 'Phiếu học tập',         titleField: 'title' },
   practices: { label: 'Hoạt động thực hành',   titleField: 'title' },
   lexicon:   { label: 'Hệ thống từ ngữ',       titleField: 'term' },
-  textbooks: { label: 'Kho sách giáo khoa',    titleField: 'title' },
-  relatedWorks: { label: 'Tác phẩm liên quan ngoài SGK', titleField: 'title' }
+  textbooks: { label: 'Kho sách giáo khoa',    titleField: 'title' }
 };
 // Các mục mới (từ bản cập nhật tháng 12/2026): khi máy chủ chưa có dữ liệu (hoặc Rules chưa cho đọc) thì hiển thị dữ liệu gốc.
-const STORE_SEED_FALLBACK = ['knowledge', 'worksheets', 'practices', 'lexicon', 'textbooks', 'relatedWorks'];
+const STORE_SEED_FALLBACK = ['knowledge', 'worksheets', 'practices', 'lexicon', 'textbooks'];
 // Bản nội dung hiện tại; nội dung bổ sung (CONTENT_UPDATE) do js/content-extended.js khai báo.
 // version: bản nội dung mới nhất; dataVersion: bản có các thay đổi trên mục cũ (thêm tác phẩm, điền ô trống, sửa lỗi).
 const STORE_CONTENT_VERSION = (window.CONTENT_UPDATE && CONTENT_UPDATE.version) || 1;
-const STORE_DATA_VERSION = (window.CONTENT_UPDATE && CONTENT_UPDATE.dataVersion) || STORE_CONTENT_VERSION;
+// dataVersion: bản có các thay đổi trên mục cũ (điền ô trống, sửa lỗi) và lô "add"; các lô "adds" mang số bản riêng (v).
+const STORE_FILL_VERSION = (window.CONTENT_UPDATE && CONTENT_UPDATE.dataVersion) || STORE_CONTENT_VERSION;
+const STORE_DATA_VERSION = Math.max(STORE_FILL_VERSION, ...(((window.CONTENT_UPDATE || {}).adds || []).map(b => b.v || 0)));
 
 // hồ sơ tác giả cũ có hai kiểu trường khác nhau -> quy về một kiểu
 function normAuthor(a) {
@@ -73,7 +74,6 @@ const Store = {
     practices:  { get: () => window.HN_PRACTICES || [],  set: a => { window.HN_PRACTICES = a; } },
     lexicon:    { get: () => window.HN_LEXICON || [],    set: a => { window.HN_LEXICON = a; } },
     textbooks:  { get: () => window.HN_TEXTBOOKS || [],  set: a => { window.HN_TEXTBOOKS = a; } },
-    relatedWorks: { get: () => window.HN_RELATED || [], set: a => { window.HN_RELATED = a; if (window.workDetail && workDetail.currentWorkId && !workDetail.editMode && !workDetail.rawEditing) workDetail.render(); } },
     allusions: {
       get: () => Object.keys(ALLUSIONS_DB).map(id => Object.assign({ id }, ALLUSIONS_DB[id])),
       set: a => { Object.keys(ALLUSIONS_DB).forEach(k => delete ALLUSIONS_DB[k]); a.forEach(x => { const c = Object.assign({}, x); delete c.id; ALLUSIONS_DB[x.id] = c; }); }
@@ -199,6 +199,16 @@ const Store = {
     return changed ? out : null;
   },
 
+  // bản nội dung máy chủ (hoặc trình duyệt) đang có
+  baseVersion() { return this.mode === 'local' ? this.localVersion() : (this.state.contentVersion || 1); },
+  // các mục cần thêm của bộ sưu tập name, theo bản nội dung đang có
+  addIds(name, base) {
+    const U = window.CONTENT_UPDATE || {};
+    let ids = base < STORE_FILL_VERSION ? ((U.add || {})[name] || []).slice() : [];
+    (U.adds || []).forEach(b => { if (base < (b.v || 0)) ids = ids.concat((b.add || {})[name] || []); });
+    return ids;
+  },
+
   // máy chủ chưa có các thay đổi trên mục cũ (bản dataVersion)?
   needsDataMerge() {
     if (this.mode === 'local') return !this.ready && this.localVersion() < STORE_DATA_VERSION;
@@ -207,12 +217,12 @@ const Store = {
 
   preview(name, arr) {
     if (!this.needsDataMerge()) return arr;
-    const U = window.CONTENT_UPDATE || {};
+    const base = this.baseVersion();
     const seed = this.seed[name] || [];
     const byId = new Map(seed.map(x => [x.id, x]));
-    let out = arr.map(x => { const sd = byId.get(x.id); const m = sd ? this.mergeSeedItem(name, x, sd) : null; return m || x; });
+    let out = base < STORE_FILL_VERSION ? arr.map(x => { const sd = byId.get(x.id); const m = sd ? this.mergeSeedItem(name, x, sd) : null; return m || x; }) : arr.slice();
     const ids = new Set(arr.map(x => x.id));
-    ((U.add || {})[name] || []).forEach(id => { if (!ids.has(id) && byId.has(id)) out.push(this.clone(byId.get(id))); });
+    this.addIds(name, base).forEach(id => { if (!ids.has(id) && byId.has(id)) { out.push(this.clone(byId.get(id))); ids.add(id); } });
     return out;
   },
 
@@ -243,7 +253,8 @@ const Store = {
     }
     // 2) Thêm các mục mới của bản cập nhật; điền ô trống; thêm ảnh tư liệu; sửa lỗi chính tả đã liệt kê
     //    (chỉ khi máy chủ chưa nhận các thay đổi này, để không thêm lại mục thầy cô đã xoá)
-    const merge = (this.state.contentVersion || 1) < STORE_DATA_VERSION;
+    const base = this.state.contentVersion || 1;
+    const merge = base < STORE_DATA_VERSION, fill = base < STORE_FILL_VERSION;
     for (const c of Object.keys(STORE_DEFS)) {
       if (!merge) break;
       if (STORE_SEED_FALLBACK.includes(c)) continue;
@@ -251,11 +262,11 @@ const Store = {
       const have = new Map(raw.map(x => [x.id, x]));
       const seed = new Map((this.seed[c] || []).map(x => [x.id, x]));
       let added = 0, filled = 0;
-      for (const id of ((U.add || {})[c] || [])) {
+      for (const id of this.addIds(c, base)) {
         if (have.has(id) || !seed.has(id)) continue;
-        await this.save(c, this.clone(seed.get(id))); added++;
+        await this.save(c, this.clone(seed.get(id))); added++; have.set(id, true);
       }
-      for (const cur of raw) {
+      if (fill) for (const cur of raw) {
         const sd = seed.get(cur.id); if (!sd) continue;
         const m = this.mergeSeedItem(c, cur, sd);
         if (m) { await this.save(c, m); filled++; }

@@ -142,19 +142,6 @@ const ED_SCHEMAS = {
     { key: 'bia', label: 'Ảnh bìa (đường link; để trống sẽ dùng bìa vẽ sẵn)', type: 'text' },
     { key: 'ghiChu', label: 'Ghi chú', type: 'textarea', rows: 2 }
   ],
-  relatedWorks: [
-    { key: 'title', label: 'Tên tác phẩm', type: 'text', required: true },
-    { key: 'han', label: 'Nhan đề chữ Hán (nếu có)', type: 'text', half: true },
-    { key: 'thoiGian', label: 'Thời gian sáng tác', type: 'text', half: true },
-    { key: 'tacGia', label: 'Tác giả (cách ghi hiển thị)', type: 'text' },
-    { key: 'authorIds', label: 'Là tác giả trong thư viện (để hiện ở cột "Cùng tác giả")', type: 'multiselect', options: () => MEDIEVAL_DATA.authors.map(a => [a.id, a.name]) },
-    { key: 'genreGroup', label: 'Nhóm thể loại (để hiện ở cột "Cùng thể loại")', type: 'select', half: true, options: () => [['', '(khác)']].concat(Object.entries(window.GENRE_GROUPS || {})) },
-    { key: 'theLoai', label: 'Thể loại cụ thể', type: 'text', half: true },
-    { key: 'themes', label: 'Chủ đề (để hiện ở cột "Cùng chủ đề")', type: 'multiselect', options: () => Array.from(new Set(MEDIEVAL_DATA.works.flatMap(w => w.themes || []))).sort((a, b) => a.localeCompare(b, 'vi')).map(t => [t, t]) },
-    { key: 'tomTat', label: 'Nội dung chính', type: 'textarea', rows: 4, required: true },
-    { key: 'giaTri', label: 'Giá trị / gợi ý đọc kết nối', type: 'textarea', rows: 3 },
-    { key: 'lienKet', label: 'Đường link đọc văn bản (để trống sẽ tìm trên Wikisource)', type: 'text' }
-  ],
   allusions: [
     { key: 'term', label: 'Điển tích / điển cố (kèm chữ Hán nếu có)', type: 'text', required: true },
     { key: 'source', label: 'Xuất xứ', type: 'text' },

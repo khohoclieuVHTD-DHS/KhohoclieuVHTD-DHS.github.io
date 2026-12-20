@@ -1807,29 +1807,7 @@ a.doc-chip:hover { border-color:var(--primary); color:var(--primary); }
 .wd-rel-col ul { list-style:none; padding:0; margin:0 0 6px; display:flex; flex-direction:column; gap:6px; }
 .wd-rel-part { font-size:.74rem; font-weight:700; text-transform:uppercase; letter-spacing:.03em; color:var(--primary); margin:8px 0 5px; display:flex; align-items:center; gap:6px; }
 .wd-rel-part-out { color:#7A5C00; border-top:1px dashed var(--border-color); padding-top:8px; }
-.wd-rel-col button.wd-rel-outbtn { background:var(--bg-card); border-style:dashed; }
-.wd-rel-intro { display:inline-block; white-space:nowrap; font-size:.66rem; font-weight:700; border-radius:8px; padding:0 6px; margin-left:6px; vertical-align:middle; background:#E8EEF7; color:#2B4C7E; border:1px solid #B9C8E0; }
-.wd-related > .wd-muted .wd-rel-ext, .wd-related > .wd-muted .wd-rel-intro { margin-left:0; }
 .wd-rel-add { margin-top:8px; }
-.wd-out-overlay { position:fixed; inset:0; z-index:3200; background:rgba(20,14,8,.55); display:flex; align-items:center; justify-content:center; padding:16px; }
-.wd-out-card { position:relative; background:var(--bg-card); color:var(--text-main); border-radius:16px; border-top:6px solid var(--accent); max-width:640px; width:100%; max-height:88vh; overflow:auto; padding:22px 24px 18px; box-shadow:0 20px 50px rgba(0,0,0,.35);
-  font-family:var(--font-sans), "Nom Na Tong Web", "Nom Na Tong", "SimSun-ExtB", "MingLiU-ExtB", sans-serif; }
-.wd-out-x { position:absolute; top:10px; right:12px; border:none; background:transparent; font-size:1.3rem; color:var(--text-muted); cursor:pointer; }
-.wd-out-kicker { font-size:.75rem; font-weight:700; color:#7A5C00; text-transform:uppercase; letter-spacing:.04em; margin:0 30px 4px 0; }
-.wd-out-card h3 { font-family:var(--font-heading); color:var(--primary); font-size:1.35rem; margin:0 30px 2px 0; }
-.wd-out-han { font-size:1.25rem; color:var(--text-muted); margin:0 0 10px; }
-.wd-out-meta { display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:8px; margin:8px 0 10px; }
-.wd-out-meta div { background:var(--bg-parchment); border:1px solid var(--border-color); border-radius:10px; padding:6px 10px; }
-.wd-out-meta dt { font-size:.7rem; text-transform:uppercase; color:var(--text-muted); font-weight:700; }
-.wd-out-meta dd { margin:0; font-size:.9rem; }
-.wd-out-tags { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:6px; }
-.wd-out-tags span { font-size:.76rem; background:var(--accent-light); color:#5c4400; border-radius:10px; padding:2px 9px; }
-.wd-out-card h4 { font-size:.95rem; color:var(--primary); margin:12px 0 4px; }
-.wd-out-card p { line-height:1.6; margin:0 0 4px; }
-.wd-out-why { background:var(--primary-light); border-radius:10px; padding:8px 12px; margin-top:12px !important; font-size:.9rem; }
-.wd-out-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; }
-.wd-out-actions a.btn { text-decoration:none; }
-.wd-out-note { font-size:.76rem; color:var(--text-muted); margin-top:10px !important; }
 .wd-rel-col button { width:100%; text-align:left; border:1px solid var(--border-color); background:var(--bg-parchment); color:var(--text-main); border-radius:8px; padding:7px 10px; cursor:pointer; font:inherit; transition:var(--transition); }
 .wd-rel-col button:hover { border-color:var(--primary); background:var(--primary-light); }
 .wd-rel-col button b { font-size:.9rem; }
@@ -1919,3 +1897,15 @@ a.doc-chip:hover { border-color:var(--primary); color:var(--primary); }
 .wd-sgk-link { border:1px solid var(--accent); background:var(--accent-light); color:#7A5C00; border-radius:10px; padding:0 8px; font:inherit; font-size:.72rem; font-weight:700; cursor:pointer; margin-left:6px; }
 .wd-sgk-link:hover { background:var(--accent); color:#3d2c00; }
 @media (max-width:768px) { .tb-grid { grid-template-columns:minmax(0,1fr); } }
+
+/* Văn bản Nôm mới có bản quốc ngữ: 2 cột (văn bản | diễn nghĩa) */
+.wd-head-row.wd-head2, .wd-row.wd-row2 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; }
+.wd-row2 .wd-dn { border-left: 1px solid var(--border-color); padding-left: 16px; color: var(--text-muted); }
+.wd-head2 > div:nth-child(2) { padding-left: 17px; }
+.wd-par2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.wd-row.wd-row1 { grid-template-columns: 1fr; }
+@media (max-width: 600px) {
+  .wd-head-row.wd-head2, .wd-row.wd-row2 { grid-template-columns: 1fr; gap: 2px; }
+  .wd-head2 > div:nth-child(2) { display: none; }
+  .wd-row2 .wd-dn { border-left: 0; padding-left: 0; font-size: .95rem; }
+}
